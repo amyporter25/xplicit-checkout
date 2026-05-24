@@ -1,5 +1,5 @@
 // Vercel serverless function: POST /api/create-lead
-// Receives { name, email, phone } from Step 1.
+// Receives { name, lastName, email, phone } from Step 1.
 // Creates (or upserts) a contact in the GHL sub-account and tags it "step 1 form".
 // Returns { contactId } so the browser can hand it off to Step 2.
 //
@@ -34,11 +34,12 @@ module.exports = async function handler(req, res) {
   body = body || {};
 
   const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const lastName = typeof body.lastName === 'string' ? body.lastName.trim() : '';
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
 
-  if (!name || !email || !phone) {
-    return res.status(400).json({ error: 'Name, email, and phone are all required.' });
+  if (!name || !lastName || !email || !phone) {
+    return res.status(400).json({ error: 'First name, last name, email, and phone are all required.' });
   }
   if (!/^\S+@\S+\.\S+$/.test(email)) {
     return res.status(400).json({ error: 'That email looks invalid.' });
@@ -58,6 +59,7 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         locationId: locationId,
         firstName: name,
+        lastName: lastName,
         email: email,
         phone: phone,
         tags: [tagName],

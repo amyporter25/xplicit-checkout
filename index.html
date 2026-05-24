@@ -594,6 +594,10 @@
               <input type="text" id="name" name="name" placeholder="Your first name" autocomplete="given-name" aria-describedby="lead-error" required>
             </div>
             <div class="form-group">
+              <label for="lastName">Last Name</label>
+              <input type="text" id="lastName" name="lastName" placeholder="Your last name" autocomplete="family-name" aria-describedby="lead-error" required>
+            </div>
+            <div class="form-group">
               <label for="email">Email</label>
               <input type="email" id="email" name="email" placeholder="you@email.com" autocomplete="email" aria-describedby="lead-error" required>
             </div>
@@ -725,7 +729,7 @@
     const btnLabel = btn.querySelector('.btn-label');
     const originalLabel = btnLabel.textContent;
 
-    const fieldIds = ['name', 'email', 'phone'];
+    const fieldIds = ['name', 'lastName', 'email', 'phone'];
     function showError(msg, invalidId) {
       errEl.textContent = msg;
       if (invalidId) {
@@ -751,12 +755,13 @@
       clearError();
 
       const name = document.getElementById('name').value.trim();
+      const lastName = document.getElementById('lastName').value.trim();
       const email = document.getElementById('email').value.trim();
       const phone = document.getElementById('phone').value.trim();
 
-      if (!name || !email || !phone) {
-        const firstEmpty = !name ? 'name' : !email ? 'email' : 'phone';
-        showError('Please fill out all three fields so we can save your spot.', firstEmpty);
+      if (!name || !lastName || !email || !phone) {
+        const firstEmpty = !name ? 'name' : !lastName ? 'lastName' : !email ? 'email' : 'phone';
+        showError('Please fill out all fields so we can save your spot.', firstEmpty);
         return;
       }
       if (!/^\S+@\S+\.\S+$/.test(email)) {
@@ -769,7 +774,7 @@
         const res = await fetch('/api/create-lead', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: name, email: email, phone: phone })
+          body: JSON.stringify({ name: name, lastName: lastName, email: email, phone: phone })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.contactId) {
@@ -779,6 +784,7 @@
         sessionStorage.setItem('xplicit_contactId', data.contactId);
         sessionStorage.setItem('xplicit_email', email);
         sessionStorage.setItem('xplicit_name', name);
+        sessionStorage.setItem('xplicit_lastName', lastName);
         window.location.href = 'step2.html';
       } catch (err) {
         setLoading(false);
