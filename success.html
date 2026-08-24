@@ -104,6 +104,8 @@
     font-weight: 600;
   }
 </style>
+<!-- GHL external tracking: logs anonymous visits, stitches to contact on identify -->
+<script src="https://links.xplicitfitness.com/js/external-tracking.js" data-tracking-id="tk_a6bbcc7899504fcebe10c85d2678a8f4"></script>
 </head>
 <body>
   <div class="card">
@@ -119,6 +121,20 @@
     <p class="phone">Questions? Call us at <a href="tel:6198318726">619-831-8726</a></p>
   </div>
   <script>
+    // Log the successful arrival on the confirmation page to GHL, THEN clear session.
+    // keepalive: true lets the request complete even if the user closes the tab immediately.
+    try {
+      const contactId = sessionStorage.getItem('xplicit_contactId');
+      if (contactId) {
+        fetch('/api/log-activity', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contactId: contactId, event: 'reached_success' }),
+          keepalive: true
+        }).catch(function () {});
+      }
+    } catch (e) {}
+
     // Clear stored session data once they've landed on success.
     try {
       sessionStorage.removeItem('xplicit_contactId');

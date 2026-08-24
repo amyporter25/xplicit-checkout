@@ -889,6 +889,8 @@
   .schedule-footer strong { color: var(--ink); }
 
 </style>
+<!-- GHL external tracking: logs anonymous visits, stitches to contact on identify -->
+<script src="https://links.xplicitfitness.com/js/external-tracking.js" data-tracking-id="tk_a6bbcc7899504fcebe10c85d2678a8f4"></script>
 </head>
 <body>
 
@@ -1288,6 +1290,23 @@
 </footer>
 
 <script>
+  // Log this page view as a note on the GHL contact (fire-and-forget).
+  // Deduped per browser session so a reload doesn't produce a second note.
+  (function () {
+    try {
+      const contactId = sessionStorage.getItem('xplicit_contactId');
+      if (!contactId) return;
+      if (sessionStorage.getItem('xplicit_step2_logged')) return;
+      fetch('/api/log-activity', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contactId: contactId, event: 'viewed_step_2' })
+      }).then(function () {
+        try { sessionStorage.setItem('xplicit_step2_logged', '1'); } catch (e) {}
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+
   // Accessibility: make FAQ accordions keyboard-operable and screen-reader friendly.
   // The visual markup stays the same; we enhance behavior at runtime.
   (function () {
