@@ -23,7 +23,6 @@
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  /* Accessibility: keyboard focus + skip link */
   :focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; border-radius: 4px; }
   .skip-link {
     position: absolute;
@@ -65,7 +64,6 @@
   }
   .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 2; }
 
-  /* DARK HEADER WITH PROGRESS */
   .top-bar { background: var(--ink); width: 100%; position: relative; z-index: 10; }
   header {
     padding: 14px 20px;
@@ -94,7 +92,6 @@
     box-shadow: 0 0 0 3px rgba(244,196,48,0.25);
   }
 
-  /* HERO / WELCOME */
   .hero {
     padding: 30px 0 24px;
   }
@@ -143,7 +140,6 @@
     font-weight: 500;
   }
 
-  /* MAIN GRID: LEFT = TRUST/CONTENT  RIGHT = STICKY PAYMENT */
   .main-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -157,7 +153,6 @@
     }
   }
 
-  /* PAYMENT CARD (RIGHT) */
   .payment-wrap { order: 1; }
   @media (min-width: 950px) {
     .payment-wrap { order: 2; position: sticky; top: 20px; }
@@ -184,7 +179,6 @@
     border-radius: 100px;
   }
 
-  /* OFFER SUMMARY AT TOP OF PAYMENT */
   .offer-summary {
     background: var(--yellow-light);
     border: 1.5px solid var(--yellow-deep);
@@ -345,11 +339,9 @@
   }
   .reassurance-line strong { color: var(--ink); font-weight: 700; }
 
-  /* CONTENT (LEFT) */
   .content { order: 2; }
   @media (min-width: 950px) { .content { order: 1; } }
 
-  /* WHAT'S INCLUDED */
   .included {
     background: white;
     border: 1px solid var(--gray-light);
@@ -393,7 +385,6 @@
     margin-top: 2px;
   }
 
-  /* TRANSFORMATION FEATURE - YURI */
   .transformation {
     background: var(--ink);
     color: var(--cream);
@@ -499,7 +490,6 @@
     margin-left: 4px;
   }
 
-  /* TESTIMONIAL GRID */
   .testimonials-section {
     margin-bottom: 26px;
   }
@@ -573,7 +563,6 @@
     font-weight: 500;
   }
 
-  /* RISK REVERSAL BOX */
   .risk-reversal {
     background: white;
     border: 2px solid var(--ink);
@@ -610,7 +599,6 @@
   }
   .risk-text strong { color: var(--ink); font-weight: 700; }
 
-  /* FAQ */
   .faq-section { margin-bottom: 30px; }
   .faq-item {
     background: white;
@@ -666,7 +654,6 @@
     font-weight: 500;
   }
 
-  /* FINAL CTA */
   .final-cta {
     background: var(--ink);
     color: var(--cream);
@@ -739,7 +726,6 @@
   }
   .final-cta-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--cream); }
 
-  /* FOOTER */
   footer {
     background: var(--ink);
     color: #888;
@@ -760,7 +746,6 @@
     .progress { display: none; }
   }
 
-  /* SCHEDULE EXPANDABLE */
   .schedule-card {
     background: white;
     border: 1px solid var(--gray-light);
@@ -889,7 +874,7 @@
   .schedule-footer strong { color: var(--ink); }
 
 </style>
-<!-- GHL external tracking: logs anonymous visits, stitches to contact on identify -->
+
 <script src="https://links.xplicitfitness.com/js/external-tracking.js" data-tracking-id="tk_a6bbcc7899504fcebe10c85d2678a8f4"></script>
 </head>
 <body>
@@ -928,10 +913,8 @@
 <section class="container">
   <div class="main-grid">
 
-    <!-- LEFT: TRUST BUILDING CONTENT -->
     <div class="content">
 
-      <!-- WHAT'S INCLUDED -->
       <div class="included">
         <h2 class="included-title">Here&rsquo;s exactly what you get</h2>
         <ul class="included-list">
@@ -944,7 +927,6 @@
         </ul>
       </div>
 
-      <!-- EXPANDABLE SCHEDULE -->
       <details class="schedule-card">
         <summary class="schedule-summary">
           <div class="schedule-summary-content">
@@ -1051,7 +1033,6 @@
         </div>
       </details>
 
-      <!-- TRANSFORMATION FEATURE - YURI -->
       <div class="transformation">
         <div class="transformation-image">
           <span class="transformation-tag">Real Result</span>
@@ -1083,7 +1064,6 @@
         </div>
       </div>
 
-      <!-- TESTIMONIAL GRID -->
       <div class="testimonials-section">
         <div class="section-eyebrow-left">What members say</div>
         <h2 class="testimonials-title">4,000+ San Diegans. 15 years.<br>Here&rsquo;s why they stay.</h2>
@@ -1139,7 +1119,6 @@
         </div>
       </div>
 
-      <!-- RISK REVERSAL -->
       <div class="risk-reversal">
         <div class="risk-icon">&#128274;</div>
         <h3 class="risk-title">$29 is all you pay. Period.</h3>
@@ -1148,7 +1127,6 @@
         </p>
       </div>
 
-      <!-- FAQ -->
       <div class="faq-section">
         <div class="section-eyebrow-left">Common questions</div>
         <h2 class="testimonials-title">Quick answers</h2>
@@ -1224,7 +1202,6 @@
         </div>
       </div>
 
-      <!-- FINAL CTA -->
       <div class="final-cta">
         <div class="final-cta-eyebrow">Last step</div>
         <h3>Ready to bang?</h3>
@@ -1237,7 +1214,6 @@
 
     </div>
 
-    <!-- RIGHT: STICKY PAYMENT CARD -->
     <div class="payment-wrap">
       <div class="payment-card">
 
@@ -1290,8 +1266,6 @@
 </footer>
 
 <script>
-  // Log this page view as a note on the GHL contact (fire-and-forget).
-  // Deduped per browser session so a reload doesn't produce a second note.
   (function () {
     try {
       const contactId = sessionStorage.getItem('xplicit_contactId');
@@ -1307,8 +1281,6 @@
     } catch (e) {}
   })();
 
-  // Accessibility: make FAQ accordions keyboard-operable and screen-reader friendly.
-  // The visual markup stays the same; we enhance behavior at runtime.
   (function () {
     const items = document.querySelectorAll('.faq-q');
     items.forEach(function (q, i) {
@@ -1329,7 +1301,6 @@
           q.click();
         }
       });
-      // The existing inline onclick toggles .open on the parent; mirror that into aria-expanded.
       q.addEventListener('click', function () {
         const open = parent.classList.contains('open');
         q.setAttribute('aria-expanded', String(open));
@@ -1337,8 +1308,6 @@
     });
   })();
 
-  // Step 2: hit /api/create-checkout-session with the contactId saved on step 1,
-  // then redirect the user to Stripe Checkout.
   (function () {
     const primaryBtn = document.getElementById('pay-btn');
     const secondaryBtn = document.getElementById('pay-btn-secondary');
@@ -1351,7 +1320,6 @@
     const contactId = sessionStorage.getItem('xplicit_contactId');
     const leadEmail = sessionStorage.getItem('xplicit_email') || '';
     if (!contactId) {
-      // Lead skipped step 1 — send them back so we don't take payment without a contact.
       showError('Please start at Step 1 so we can save your info.');
       setTimeout(() => { window.location.href = 'index.html'; }, 1500);
     }

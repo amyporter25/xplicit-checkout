@@ -21,7 +21,6 @@
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  /* Accessibility: keyboard focus + skip link */
   :focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; border-radius: 4px; }
   .skip-link {
     position: absolute;
@@ -549,7 +548,7 @@
   .form-card { animation: fadeUp 0.8s ease-out 0.5s both; }
   .hero-meta { animation: fadeUp 0.7s ease-out 0.6s both; }
 </style>
-<!-- GHL external tracking: logs anonymous visits, stitches to contact on identify -->
+
 <script src="https://links.xplicitfitness.com/js/external-tracking.js" data-tracking-id="tk_a6bbcc7899504fcebe10c85d2678a8f4"></script>
 </head>
 <body>
@@ -723,7 +722,6 @@
 </footer>
 
 <script>
-  // Step 1: send lead info to GHL via /api/create-lead, then advance to step 2.
   (function () {
     const form = document.getElementById('lead-form');
     const btn = document.getElementById('lead-submit');
@@ -782,7 +780,6 @@
         if (!res.ok || !data.contactId) {
           throw new Error(data.error || 'Something went wrong saving your info. Please try again.');
         }
-        // Persist contactId + lead info for step 2.
         sessionStorage.setItem('xplicit_contactId', data.contactId);
         sessionStorage.setItem('xplicit_email', email);
         sessionStorage.setItem('xplicit_name', name);
