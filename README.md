@@ -199,3 +199,32 @@ Browser lands on success.html
 **Contact gets `step 1 form` tag but never `step 2 form`.** The Stripe webhook isn't reaching your function. In Stripe → Webhooks → click your endpoint → look at recent delivery attempts. If they're failing with 400, your `STRIPE_WEBHOOK_SECRET` is wrong. If they're failing with 500, check the Vercel function logs — most likely a GHL API error.
 
 **Tag doesn't trigger the GHL workflow.** The tag name must match *exactly* (including case and spaces). GHL is fussy. Confirm the workflow trigger is set to "Tag (added)" with the exact string `step 1 form` or `step 2 form`.
+
+---
+
+## Review page
+
+`review.html` (served at `/review`) with `api/review.js`. A person taps 1 to 5 stars. Five stars goes to Google. Fewer than five opens a feedback form that also has a Google link, because Google bars asking only happy customers for reviews.
+
+**Link to send from GHL:** `https://<site domain>/review?c={{contact.id}}`
+Without the `c` part the page still works, but only submitted feedback is saved, matched by email.
+
+**What appears on the GHL contact**
+
+| Action | Tags added | Note |
+|---|---|---|
+| Opens the page | none | yes |
+| Taps 5 stars | `review 5 stars`, `review google click` | yes |
+| Taps 1 to 4 stars | `review under 5 stars` | yes, with the number |
+| Taps the Google link | `review google click` | yes |
+| Sends feedback | `review feedback sent` | yes, with the full message |
+
+GHL can show that someone went to Google, not whether they posted a review.
+
+**Setup in GHL**
+
+1. Create two contact custom fields: "Review Rating" (number, key `review_rating`) and "Review Feedback" (multi-line text, key `review_feedback`). Notes and tags work without them, but the team alert needs them to show the message.
+2. Workflow to send the link at 30 or 60 days, ending when a `review 5 stars` or `review under 5 stars` tag is added.
+3. Workflow on tag `review feedback sent` that alerts the team with the rating and feedback fields.
+
+**Before launch:** set `GOOGLE_REVIEW_URL` in `review.html` to the "Ask for reviews" link from the Google Business Profile.
