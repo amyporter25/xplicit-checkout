@@ -96,8 +96,6 @@
   }
   textarea { min-height: 150px; resize: vertical; display: block; }
   [aria-invalid="true"] { border-color: var(--error) !important; }
-  .check { display: flex; gap: 12px; align-items: center; font-weight: 600; cursor: pointer; min-height: 44px; margin: 0; }
-  .check input { width: 22px; height: 22px; accent-color: var(--ink); flex: none; }
   .btn {
     display: block; width: 100%; text-align: center; text-decoration: none; cursor: pointer;
     font-family: 'Archivo Black', sans-serif; font-size: 16px; line-height: 1.3; text-transform: uppercase; letter-spacing: 0.03em;
@@ -107,11 +105,6 @@
   .btn[disabled] { cursor: progress; }
   .error { color: var(--error); font-weight: 700; font-size: 15px; }
   .error:not(:empty) { margin-bottom: 14px; }
-
-  .google { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 22px; }
-  .google p { margin-bottom: 12px; }
-  .btn.outline { background: #fff; color: var(--ink); }
-  .btn.outline:hover { background: var(--yellow); }
 
   footer { background: var(--ink); color: #C9C5BB; text-align: center; font-size: 14px; padding: 22px 20px; }
   footer a { color: var(--yellow); font-weight: 700; }
@@ -144,7 +137,7 @@
       <button type="button" class="text-btn" id="change">Change my rating</button>
     </div>
     <h1 id="h-feedback" tabindex="-1">What could we <span class="highlight">do better?</span></h1>
-    <p class="lede">Tell us what kept it from being 5 stars. This goes straight to the Xplicit team.</p>
+    <p class="lede">Tell us what kept it from being 5 stars. This goes straight to the Xplicit team, and someone may reach out to you about it.</p>
     <form id="form" novalidate>
       <div class="field">
         <label for="message">Your feedback</label>
@@ -160,16 +153,9 @@
           <input type="email" id="email" autocomplete="email" required aria-describedby="error">
         </div>
       </div>
-      <div class="field">
-        <label class="check"><input type="checkbox" id="ok"> It’s OK to contact me about this</label>
-      </div>
       <p class="error" id="error" role="alert"></p>
       <button class="btn" id="send" type="submit">Send feedback</button>
     </form>
-    <div class="google">
-      <p>You can also review us on Google.</p>
-      <a class="btn outline" data-google href="#">Review us on Google</a>
-    </div>
   </section>
 
   <section class="screen" id="screen-google" aria-labelledby="h-google" hidden>
@@ -180,11 +166,7 @@
 
   <section class="screen" id="screen-thanks" aria-labelledby="h-thanks" hidden>
     <h1 id="h-thanks" tabindex="-1">Thanks. <span class="highlight">We got it.</span></h1>
-    <p class="lede">Your feedback is with the Xplicit team.</p>
-    <div class="google">
-      <p>You can also review us on Google.</p>
-      <a class="btn outline" data-google href="#">Review us on Google</a>
-    </div>
+    <p class="lede">Your feedback is with the Xplicit team, and someone may reach out to you about it.</p>
   </section>
 </main>
 
@@ -263,10 +245,6 @@
 
   $('change').addEventListener('click', function () { paint(0); show('stars'); });
   $('google-now').href = GOOGLE_REVIEW_URL;
-  document.querySelectorAll('[data-google]').forEach(function (a) {
-    a.href = GOOGLE_REVIEW_URL;
-    a.addEventListener('click', () => { track({ action: 'google' }); });
-  });
 
   // Coming back from Google with the browser's back button
   window.addEventListener('pageshow', function (e) {
@@ -296,7 +274,7 @@
     $('send').disabled = true;
     $('send').textContent = 'Sending…';
     try {
-      const res = await send({ action: 'feedback', rating: rating, message: message, okToContact: $('ok').checked, name: name, email: email });
+      const res = await send({ action: 'feedback', rating: rating, message: message, name: name, email: email });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error);
       $('form').reset();

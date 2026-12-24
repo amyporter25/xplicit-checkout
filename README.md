@@ -204,7 +204,7 @@ Browser lands on success.html
 
 ## Review page
 
-`review.html` (served at `/review`) with `api/review.js`. A person taps 1 to 5 stars. Five stars goes to Google. Fewer than five opens a feedback form that also has a Google link, because Google bars asking only happy customers for reviews.
+`review.html` (served at `/review`) with `api/review.js`. A person taps 1 to 5 stars. Five stars goes to Google. Fewer than five opens a feedback form for the team.
 
 **Link to send from GHL:** `https://<site domain>/review?c={{contact.id}}`
 Without the `c` part the page still works, but only submitted feedback is saved, matched by email.
@@ -216,7 +216,6 @@ Without the `c` part the page still works, but only submitted feedback is saved,
 | Opens the page | none | yes |
 | Taps 5 stars | `review 5 stars`, `review google click` | yes |
 | Taps 1 to 4 stars | `review under 5 stars` | yes, with the number |
-| Taps the Google link | `review google click` | yes |
 | Sends feedback | `review feedback sent` | yes, with the full message |
 
 GHL can show that someone went to Google, not whether they posted a review.

@@ -1,10 +1,9 @@
 // Vercel serverless function: POST /api/review
 // Records what someone did on the review page (review.html) on their GHL contact.
 //
-// Body: { action, contactId?, rating?, message?, okToContact?, name?, email? }
+// Body: { action, contactId?, rating?, message?, name?, email? }
 //   action "open"      The page was opened                      -> note
 //   action "rate"      A star was tapped                        -> rating field, note, tags
-//   action "google"    The Google link was tapped (under 5)     -> note, tag
 //   action "feedback"  The feedback form was sent               -> fields, note, tags
 //
 // contactId comes from the link GHL sends: /review?c={{contact.id}}
@@ -94,7 +93,7 @@ module.exports = async function handler(req, res) {
   if (contactId && !/^[A-Za-z0-9_-]{6,64}$/.test(contactId)) {
     return res.status(400).json({ error: 'Invalid contactId' });
   }
-  if (!['open', 'rate', 'google', 'feedback'].includes(action)) {
+  if (!['open', 'rate', 'feedback'].includes(action)) {
     return res.status(400).json({ error: 'Unknown action' });
   }
   if ((action === 'rate' || action === 'feedback') && !validRating) {
@@ -116,11 +115,6 @@ module.exports = async function handler(req, res) {
         ? 'Review page: tapped 5 stars and was sent to Google'
         : `Review page: tapped ${rating} star${rating === 1 ? '' : 's'}`);
       await tagRating(contactId, rating, five ? [TAG_GOOGLE] : []);
-    }
-
-    if (action === 'google') {
-      await addNote(contactId, 'Review page: tapped the Google review link');
-      await addTags(contactId, [TAG_GOOGLE]);
     }
 
     if (action === 'feedback') {
@@ -147,10 +141,9 @@ module.exports = async function handler(req, res) {
         if (!contactId) throw new Error('GHL upsert returned no contact id');
       }
 
-      const reply = body.okToContact === true ? 'Yes' : 'No';
       await setFields(contactId, { review_rating: rating, review_feedback: message });
       await addNote(contactId,
-        `Review page: feedback sent\nRating: ${rating} of 5\nOK to contact them about it: ${reply}\n\n${message}`);
+        `Review page: feedback sent\nRating: ${rating} of 5\n\n${message}`);
       try {
         await tagRating(contactId, rating, [TAG_FEEDBACK]);
       } catch (err) {
