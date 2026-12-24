@@ -62,7 +62,7 @@ module.exports = async function handler(req, res) {
         lastName: lastName,
         email: email,
         phone: phone,
-        tags: [tagName],
+        // No tags here: on an existing contact, this list would replace all of their tags.
         source: 'Website - Step 1 Form'
       })
     });
@@ -83,6 +83,24 @@ module.exports = async function handler(req, res) {
     if (!contactId) {
       console.error('GHL upsert returned no contact id', upsertData);
       return res.status(502).json({ error: 'We could not save your info. Please try again.' });
+    }
+
+    // This endpoint adds the tag and leaves the contact's other tags alone.
+    const tagRes = await fetch(`${GHL_API_BASE}/contacts/${encodeURIComponent(contactId)}/tags`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        Version: GHL_API_VERSION,
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify({ tags: [tagName] })
+    });
+
+    if (!tagRes.ok) {
+      // The tag starts the Step 1 workflow, so ask them to resubmit. Resubmitting is safe.
+      console.error('GHL add tag failed', tagRes.status, await tagRes.text());
+      return res.status(502).json({ error: 'We could not save your info. Please try again or call us.' });
     }
 
     return res.status(200).json({ contactId: contactId });
