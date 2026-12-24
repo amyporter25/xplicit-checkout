@@ -227,4 +227,4 @@ GHL can show that someone went to Google, not whether they posted a review.
 2. Workflow to send the link at 30 or 60 days, ending when a `review 5 stars` or `review under 5 stars` tag is added.
 3. Workflow on tag `review feedback sent` that alerts the team with the rating and feedback fields.
 
-**Before launch:** set `GOOGLE_REVIEW_URL` in `review.html` to the "Ask for reviews" link from the Google Business Profile.
+The Google link is `GOOGLE_REVIEW_URL` in `review.html`.
