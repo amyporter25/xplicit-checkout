@@ -1,6 +1,6 @@
 // Vercel serverless function: POST /api/stripe-webhook
 // Stripe calls this URL when events happen (checkout completed, payment failed, refund, etc.).
-// On checkout.session.completed we add the "step 2 form" tag to the matching GHL contact.
+// On checkout.session.completed we add the offer's Step 2 tag to the matching GHL contact.
 //
 // Required env vars:
 //   STRIPE_SECRET_KEY            sk_test_... or sk_live_...
@@ -11,6 +11,7 @@
 //   GHL_TAG_STEP_2               tag name; defaults to "step 2 form"
 
 const Stripe = require('stripe');
+const { getOffer } = require('./_offers');
 
 const GHL_API_BASE = 'https://services.leadconnectorhq.com';
 const GHL_API_VERSION = '2021-07-28';
@@ -53,7 +54,6 @@ async function handler(req, res) {
 
   const stripeKey = process.env.STRIPE_SECRET_KEY;
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-  const tagName = process.env.GHL_TAG_STEP_2 || 'step 2 form';
 
   if (!stripeKey || !webhookSecret) {
     console.error('Missing STRIPE_SECRET_KEY or STRIPE_WEBHOOK_SECRET env vars');
@@ -76,6 +76,7 @@ async function handler(req, res) {
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object;
       const contactId = (session.metadata && session.metadata.ghl_contact_id) || null;
+      const tagName = getOffer(session.metadata && session.metadata.offer).step2Tag;
       if (contactId) {
         await addTagToContact(contactId, tagName);
         console.log(`Tagged GHL contact ${contactId} with "${tagName}"`);

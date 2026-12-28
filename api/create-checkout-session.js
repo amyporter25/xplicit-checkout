@@ -1,17 +1,25 @@
 // Vercel serverless function: POST /api/create-checkout-session
-// Creates a one-time Stripe Checkout session for the $29 / 10-class pack.
+// Creates a one-time Stripe Checkout session for the $29 / 10-class pack or the teen offer.
 // Stores the GHL contactId in session metadata so the webhook can tag the contact after payment.
 // Returns { url } — the browser then redirects to Stripe.
+// The teen page sends { embedded: true } to show Stripe's form inside the page instead. That returns
+// { clientSecret, publishableKey }, or { embedded: false } if no publishable key is set.
 //
 // Required env vars:
 //   STRIPE_SECRET_KEY   sk_test_... or sk_live_...
 //   PUBLIC_BASE_URL     e.g. https://your-domain.vercel.app  (used for success/cancel redirects)
 // Optional env vars:
+//   STRIPE_PUBLISHABLE_KEY  pk_test_... or pk_live_..., from the same Stripe account and mode as the secret key
+//   STRIPE_SECRET_KEY_TEST, STRIPE_PUBLISHABLE_KEY_TEST  test keys, used by the teen page on Vercel previews
 //   PRODUCT_NAME        defaults to "10-Class Pack"
 //   PRODUCT_AMOUNT      price in cents, defaults to 2900 ($29.00)
 //   PRODUCT_CURRENCY    defaults to "usd"
 
 const Stripe = require('stripe');
+const { getOffer, isTeenPreview } = require('./_offers');
+
+// Must match the Stripe.js version loaded in teen-step2.html.
+const EMBEDDED_API_VERSION = '2026-12-16.endive';
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -19,15 +27,6 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const stripeKey = process.env.STRIPE_SECRET_KEY;
-  const baseUrl = process.env.PUBLIC_BASE_URL;
-  if (!stripeKey || !baseUrl) {
-    console.error('Missing STRIPE_SECRET_KEY or PUBLIC_BASE_URL env vars');
-    return res.status(500).json({ error: 'Server is not configured. Please contact the site owner.' });
-  }
-
-  const productName = process.env.PRODUCT_NAME || '10-Class Pack';
-  const productAmount = parseInt(process.env.PRODUCT_AMOUNT, 10) || 2900; // cents
   const productCurrency = (process.env.PRODUCT_CURRENCY || 'usd').toLowerCase();
 
   let body = req.body;
@@ -42,32 +41,81 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Missing contactId. Please start at Step 1.' });
   }
 
+  const offer = getOffer(body.offer);
+  const embedded = body.embedded === true && body.offer === 'teen';
+  const preview = isTeenPreview(body.offer);
+  const keySuffix = preview ? '_TEST' : '';
+  const stripeKey = process.env['STRIPE_SECRET_KEY' + keySuffix];
+  const publishableKey = process.env['STRIPE_PUBLISHABLE_KEY' + keySuffix] || '';
+
+  // A preview only ever talks to Stripe's test mode, so it can't charge a real card.
+  const testKeys = /^(sk|rk)_test_/.test(stripeKey || '') && /^pk_test_/.test(publishableKey);
+  if (preview && !(embedded && testKeys)) {
+    // Names and key types only, never the keys themselves.
+    console.log('Teen preview has no usable Stripe test keys.', JSON.stringify({
+      secretKeyOk: /^(sk|rk)_test_/.test(stripeKey || ''),
+      publishableKeyOk: /^pk_test_/.test(publishableKey),
+      stripeVariables: Object.keys(process.env).filter((name) => /stripe/i.test(name))
+    }));
+    return res.status(200).json(embedded ? { preview: true } : { url: offer.successPath });
+  }
+  if (embedded && !publishableKey) {
+    return res.status(200).json({ embedded: false });
+  }
+
+  const baseUrl = process.env.PUBLIC_BASE_URL;
+  if (!stripeKey || (!baseUrl && !embedded)) {
+    console.error('Missing STRIPE_SECRET_KEY or PUBLIC_BASE_URL env vars');
+    return res.status(500).json({ error: 'Server is not configured. Please contact the site owner.' });
+  }
+
+  const productData = { name: offer.productName };
+  if (offer.productDescription) productData.description = offer.productDescription;
+
+  // The webhook uses these to find the GHL contact and pick the right tag.
+  // A preview saves no contact, so there is none to tag.
+  const metadata = { offer: body.offer === 'teen' ? 'teen' : 'intro' };
+  if (!preview) metadata.ghl_contact_id = contactId;
+
   try {
     const stripe = Stripe(stripeKey);
     const sessionParams = {
       mode: 'payment',
-      payment_method_types: ['card'],
       line_items: [
         {
           price_data: {
             currency: productCurrency,
-            product_data: { name: productName },
-            unit_amount: productAmount
+            product_data: productData,
+            unit_amount: offer.amount
           },
           quantity: 1
         }
       ],
       // Critical: pass contactId through Stripe so the webhook can match the payment back to the GHL contact.
-      metadata: { ghl_contact_id: contactId },
+      metadata: metadata,
       payment_intent_data: {
-        metadata: { ghl_contact_id: contactId }
+        metadata: metadata
       },
-      success_url: `${baseUrl}/success.html?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${baseUrl}/step2.html`,
       allow_promotion_codes: false
     };
+    if (embedded) {
+      sessionParams.ui_mode = 'embedded_page';
+      // This API version renamed payment_method_types.
+      sessionParams.allowed_payment_method_types = ['card'];
+      // Without this, Stripe adds its own Link sign-up and a "Bank, $5 back" offer to the form.
+      sessionParams.wallet_options = { link: { display: 'never' } };
+      sessionParams.redirect_on_completion = 'never';
+    } else {
+      sessionParams.payment_method_types = ['card'];
+      sessionParams.success_url = `${baseUrl}${offer.successPath}?session_id={CHECKOUT_SESSION_ID}`;
+      sessionParams.cancel_url = `${baseUrl}${offer.cancelPath}`;
+    }
     if (customerEmail && /^\S+@\S+\.\S+$/.test(customerEmail)) {
       sessionParams.customer_email = customerEmail;
+    }
+    if (embedded) {
+      const session = await stripe.checkout.sessions.create(sessionParams, { apiVersion: EMBEDDED_API_VERSION });
+      return res.status(200).json({ clientSecret: session.client_secret, publishableKey });
     }
     const session = await stripe.checkout.sessions.create(sessionParams);
 

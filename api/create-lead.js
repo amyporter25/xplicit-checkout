@@ -1,12 +1,14 @@
 // Vercel serverless function: POST /api/create-lead
-// Receives { name, lastName, email, phone } from Step 1.
-// Creates (or upserts) a contact in the GHL sub-account and tags it "step 1 form".
+// Receives { name, lastName, email, phone, offer } from Step 1. offer is "teen" on the teen pages.
+// Creates (or upserts) a contact in the GHL sub-account and adds the offer's Step 1 tag.
 // Returns { contactId } so the browser can hand it off to Step 2.
 //
 // Required env vars (set in Vercel → Settings → Environment Variables):
 //   GHL_API_KEY      Private Integration token from the sub-account
 //   GHL_LOCATION_ID  The sub-account's Location ID
 //   GHL_TAG_STEP_1   (optional) tag name; defaults to "step 1 form"
+
+const { getOffer, isTeenPreview, PREVIEW_CONTACT_ID } = require('./_offers');
 
 const GHL_API_BASE = 'https://services.leadconnectorhq.com';
 const GHL_API_VERSION = '2021-07-28';
@@ -19,7 +21,6 @@ module.exports = async function handler(req, res) {
 
   const apiKey = process.env.GHL_API_KEY;
   const locationId = process.env.GHL_LOCATION_ID;
-  const tagName = process.env.GHL_TAG_STEP_1 || 'step 1 form';
 
   if (!apiKey || !locationId) {
     console.error('Missing GHL_API_KEY or GHL_LOCATION_ID env vars');
@@ -45,6 +46,13 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'That email looks invalid.' });
   }
 
+  const offer = getOffer(body.offer);
+  const tagName = offer.step1Tag;
+
+  if (isTeenPreview(body.offer)) {
+    return res.status(200).json({ contactId: PREVIEW_CONTACT_ID });
+  }
+
   try {
     // Use the upsert endpoint so re-submitting the same email/phone updates
     // the existing contact instead of erroring on duplicate.
@@ -63,7 +71,7 @@ module.exports = async function handler(req, res) {
         email: email,
         phone: phone,
         // No tags here: on an existing contact, this list would replace all of their tags.
-        source: 'Website - Step 1 Form'
+        source: offer.source
       })
     });
 
