@@ -51,6 +51,12 @@ module.exports = async function handler(req, res) {
   // A preview only ever talks to Stripe's test mode, so it can't charge a real card.
   const testKeys = /^(sk|rk)_test_/.test(stripeKey || '') && /^pk_test_/.test(publishableKey);
   if (preview && !(embedded && testKeys)) {
+    // Names and key types only, never the keys themselves.
+    console.log('Teen preview has no usable Stripe test keys.', JSON.stringify({
+      secretKeyOk: /^(sk|rk)_test_/.test(stripeKey || ''),
+      publishableKeyOk: /^pk_test_/.test(publishableKey),
+      stripeVariables: Object.keys(process.env).filter((name) => /stripe/i.test(name))
+    }));
     return res.status(200).json(embedded ? { preview: true } : { url: offer.successPath });
   }
   if (embedded && !publishableKey) {
