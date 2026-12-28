@@ -7,7 +7,7 @@
 //   GHL_API_KEY      Private Integration token
 //   GHL_LOCATION_ID  Sub-account Location ID (used only to sanity-check config)
 
-const { PREVIEW_CONTACT_ID } = require('./_offers');
+const { PREVIEW_CONTACT_ID, isTeenPreview } = require('./_offers');
 
 const GHL_API_BASE = 'https://services.leadconnectorhq.com';
 const GHL_API_VERSION = '2021-07-28';
@@ -49,7 +49,7 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Unknown event' });
   }
 
-  if (contactId === PREVIEW_CONTACT_ID) {
+  if (contactId === PREVIEW_CONTACT_ID || (event.startsWith('teen_') && isTeenPreview('teen'))) {
     return res.status(200).json({ logged: false });
   }
 

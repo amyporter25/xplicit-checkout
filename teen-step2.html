@@ -128,6 +128,19 @@
       email = sessionStorage.getItem('xplicit_teen_email') || '';
     } catch (e) {}
 
+    // The follow-up texts link here with ?c=<GHL contact id>, so the parent can skip step 1
+    // and the payment still lands on their contact.
+    const linkedId = (new URLSearchParams(window.location.search).get('c') || '').trim();
+    if (/^[A-Za-z0-9_-]{6,64}$/.test(linkedId) && linkedId !== contactId) {
+      contactId = linkedId;
+      email = '';
+      try {
+        sessionStorage.setItem('xplicit_teen_contactId', contactId);
+        sessionStorage.removeItem('xplicit_teen_email');
+        sessionStorage.removeItem('xplicit_teen_step2_logged');
+      } catch (e) {}
+    }
+
     if (!contactId) {
       window.location.replace('/teen');
       return;
