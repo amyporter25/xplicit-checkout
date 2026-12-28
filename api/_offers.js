@@ -19,7 +19,7 @@ const OFFERS = {
     source: 'Website - Teen Step 1 Form',
     productName: 'Level Up: 2 Weeks of Teen Boxing + Strength',
     productDescription:
-      'Limit 1 per customer. A parent or legal guardian must sign a liability waiver for any minor under 18 before the first class.',
+      'Limit 1 per customer. A parent or legal guardian must sign a liability waiver for any minor under 18 before the first class. Canceling a class less than 5 hours before it starts, or missing it, forfeits the promo with no refund.',
     amount: 1900,
     successPath: '/teen-success.html',
     cancelPath: '/teen-step2.html'
