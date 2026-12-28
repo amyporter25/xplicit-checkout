@@ -47,7 +47,7 @@ h2 { font-size: clamp(26px, 4vw, 40px); line-height: 1.05; margin-bottom: 22px; 
 .mark { background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 94%, transparent 94%); }
 .lede { font-size: 18px; color: var(--ink-soft); max-width: 34em; }
 .hero-grid { display: grid; gap: 28px; }
-.hero-photo { width: 100%; height: 230px; object-fit: cover; object-position: center 25%; border-radius: 18px; margin-top: 24px; }
+.hero-photo { width: 100%; height: 230px; object-fit: cover; object-position: center 24%; border-radius: 18px; margin-top: 24px; }
 
 .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 26px 22px; }
 .step { font-size: 13px; font-weight: 800; color: var(--gray); margin-bottom: 4px; }
@@ -82,9 +82,10 @@ h2 { font-size: clamp(26px, 4vw, 40px); line-height: 1.05; margin-bottom: 22px; 
 .band { padding: 52px 0; }
 .band.white { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .dark { background: var(--ink); color: var(--cream); }
-.pillars { display: grid; gap: 26px 40px; }
-.pillars h3 { font-size: 19px; line-height: 1.15; border-top: 4px solid var(--yellow); padding-top: 14px; margin-bottom: 6px; }
-.pillars p, .split p { color: var(--ink-soft); }
+.parts { display: grid; gap: 26px 40px; }
+.intro { margin: -8px 0 26px; }
+.parts h3 { font-size: 19px; line-height: 1.15; border-top: 4px solid var(--yellow); padding-top: 14px; margin-bottom: 6px; }
+.parts p, .split p { color: var(--ink-soft); }
 .split { display: grid; gap: 28px; align-items: center; }
 .split img { width: 100%; height: auto; border-radius: 18px; }
 .split p + p { margin-top: 12px; }
@@ -128,12 +129,12 @@ footer a { color: var(--yellow); }
 main a { color: inherit; }
 
 @media (min-width: 700px) {
-  .pillars { grid-template-columns: 1fr 1fr; }
+  .parts { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 900px) {
   .hero { padding: 48px 0 64px; }
   .hero-grid { grid-template-columns: 1fr 430px; gap: 56px; align-items: start; }
-  .hero-photo { height: 330px; }
+  .hero-photo { height: 460px; object-position: center 22%; }
   .card { padding: 30px 28px; }
   .split { grid-template-columns: 1fr 1fr; gap: 56px; }
   .checkout { grid-template-columns: 1fr 410px; gap: 56px; }

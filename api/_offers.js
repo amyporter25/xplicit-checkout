@@ -12,15 +12,15 @@ const OFFERS = {
     successPath: '/success.html',
     cancelPath: '/step2.html'
   },
-  // 2-week Teen Program for $19.99: teen.html, teen-step2.html, teen-success.html
+  // 2-week Teen Program for $19: teen.html, teen-step2.html, teen-success.html
   teen: {
     step1Tag: 'teen step 1 form',
     step2Tag: 'teen step 2 form',
     source: 'Website - Teen Step 1 Form',
-    productName: '2-Week Teen Program (Boxing + Strength)',
+    productName: 'Level Up: 2 Weeks of Teen Boxing + Strength',
     productDescription:
       'Limit 1 per customer. A parent or legal guardian must sign a liability waiver for any minor under 18 before the first class.',
-    amount: 1999,
+    amount: 1900,
     successPath: '/teen-success.html',
     cancelPath: '/teen-step2.html'
   }
