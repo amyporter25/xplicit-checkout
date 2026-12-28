@@ -81,7 +81,6 @@ module.exports = async function handler(req, res) {
     const stripe = Stripe(stripeKey);
     const sessionParams = {
       mode: 'payment',
-      payment_method_types: ['card'],
       line_items: [
         {
           price_data: {
@@ -101,8 +100,11 @@ module.exports = async function handler(req, res) {
     };
     if (embedded) {
       sessionParams.ui_mode = 'embedded_page';
+      // This API version renamed payment_method_types.
+      sessionParams.allowed_payment_method_types = ['card'];
       sessionParams.redirect_on_completion = 'never';
     } else {
+      sessionParams.payment_method_types = ['card'];
       sessionParams.success_url = `${baseUrl}${offer.successPath}?session_id={CHECKOUT_SESSION_ID}`;
       sessionParams.cancel_url = `${baseUrl}${offer.cancelPath}`;
     }
