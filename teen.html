@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2-Week Teen Program for $19.99 | Xplicit Fitness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/teen.css">
+<script src="https://links.xplicitfitness.com/js/external-tracking.js" data-tracking-id="tk_a6bbcc7899504fcebe10c85d2678a8f4"></script>
+</head>
+<body>
+
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<header class="top dark">
+  <div class="wrap">
+    <img src="/images/xplicit-logo.png" alt="Xplicit Fitness">
+    <p>Serving San Diego since 2010</p>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Your teen.<br>Two weeks.<br><span class="mark">$19.99.</span></h1>
+      <p class="lede">Teen boxing + strength classes at Xplicit Fitness. A positive place to move, build strength, grow their confidence, and be part of a supportive community. No experience needed.</p>
+      <img class="hero-photo" src="/images/teen-coaches.jpg" width="800" height="600" alt="Three smiling men from Xplicit Fitness wearing boxing gloves in the gym">
+    </div>
+
+    <div class="card" id="sign-up">
+      <p class="step">Step 1 of 2</p>
+      <h2>Parents, start here</h2>
+      <p class="note">Tell us how to reach you. You won&rsquo;t pay on this step. All fields are required.</p>
+      <form id="lead-form" novalidate>
+        <div class="field">
+          <label for="name">Parent or guardian first name</label>
+          <input type="text" id="name" autocomplete="given-name" required>
+        </div>
+        <div class="field">
+          <label for="lastName">Parent or guardian last name</label>
+          <input type="text" id="lastName" autocomplete="family-name" required>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input type="tel" id="phone" autocomplete="tel" required>
+        </div>
+        <button type="submit" class="btn" id="lead-submit">Continue to step 2</button>
+        <p class="form-error" id="form-error" role="alert"></p>
+      </form>
+      <p class="fine">We&rsquo;ll call you for a quick intro call to get your teen set up. Classes run on Sunday mornings.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band white">
+  <div class="wrap">
+    <h2>More than a workout</h2>
+    <div class="pillars">
+      <div>
+        <h3>Confidence</h3>
+        <p>Self-belief built through skill, effort, progress, and accomplishment.</p>
+      </div>
+      <div>
+        <h3>Socialization</h3>
+        <p>Communication, connection, teamwork, and a sense of belonging, away from a screen.</p>
+      </div>
+      <div>
+        <h3>Nutrition</h3>
+        <p>Practical habits that help teens fuel their bodies and make healthier choices.</p>
+      </div>
+      <div>
+        <h3>Mental health</h3>
+        <p>A positive outlet for stress that supports resilience, mood, and healthy routines.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <img src="/images/teen-high-five.jpg" width="800" height="600" alt="A member in boxing gloves high-fiving a training partner at Xplicit Fitness" loading="lazy">
+    <div>
+      <h2>For the teen who hasn&rsquo;t found their thing yet</h2>
+      <p>Maybe traditional sports have never clicked. Maybe they could use more activity, structure, or time away from screens.</p>
+      <p>Or maybe they simply need a place where they can have fun, challenge themselves, and feel successful.</p>
+      <p>Classes combine boxing fundamentals, strength and conditioning, coordination work, and fitness challenges, with coaches who teach it all step by step.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band dark close">
+  <div class="wrap">
+    <h2>Two weeks. $19.99.</h2>
+    <p>Leave your details now, then pay online or wait for our call.</p>
+    <a class="btn" href="#name" id="back-to-form">Get my teen started</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>6628-A Mission Gorge Road, San Diego, CA 92120 &middot; <a href="tel:6198318726">619-831-8726</a></p>
+  <p>&copy; 2026 Xplicit Fitness</p>
+</footer>
+
+<script>
+  (function () {
+    const form = document.getElementById('lead-form');
+    const btn = document.getElementById('lead-submit');
+    const formError = document.getElementById('form-error');
+    const btnLabel = btn.textContent;
+    let saving = false;
+
+    const checks = {
+      name: function (v) { return v ? '' : 'Enter your first name.'; },
+      lastName: function (v) { return v ? '' : 'Enter your last name.'; },
+      email: function (v) {
+        if (!v) return 'Enter your email.';
+        return /^\S+@\S+\.\S+$/.test(v) ? '' : 'Check your email. It should look like name@example.com.';
+      },
+      phone: function (v) {
+        if (!v) return 'Enter your phone number.';
+        return v.replace(/\D/g, '').length >= 10 ? '' : 'Enter your phone number with area code.';
+      }
+    };
+
+    function setFieldError(id, msg) {
+      const input = document.getElementById(id);
+      let el = document.getElementById(id + '-error');
+      if (!msg) {
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
+        if (el) el.remove();
+        return;
+      }
+      if (!el) {
+        el = document.createElement('p');
+        el.id = id + '-error';
+        el.className = 'field-error';
+        input.after(el);
+      }
+      el.textContent = msg;
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', el.id);
+    }
+
+    document.getElementById('back-to-form').addEventListener('click', function (e) {
+      e.preventDefault();
+      document.getElementById('sign-up').scrollIntoView();
+      document.getElementById('name').focus({ preventScroll: true });
+    });
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (saving) return;
+      formError.textContent = '';
+
+      const values = {};
+      let firstBad = null;
+      Object.keys(checks).forEach(function (id) {
+        values[id] = document.getElementById(id).value.trim();
+        const msg = checks[id](values[id]);
+        setFieldError(id, msg);
+        if (msg && !firstBad) firstBad = id;
+      });
+      if (firstBad) {
+        document.getElementById(firstBad).focus();
+        return;
+      }
+
+      saving = true;
+      btn.setAttribute('aria-disabled', 'true');
+      btn.textContent = 'Saving…';
+      try {
+        const res = await fetch('/api/create-lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.assign({ offer: 'teen' }, values))
+        });
+        const data = await res.json().catch(function () { return {}; });
+        if (!res.ok || !data.contactId) {
+          throw new Error(data.error || 'We could not save your info. Please try again, or call us at 619-831-8726.');
+        }
+        sessionStorage.setItem('xplicit_teen_contactId', data.contactId);
+        sessionStorage.setItem('xplicit_teen_email', values.email);
+        window.location.href = '/teen-step2.html';
+      } catch (err) {
+        formError.textContent = err.message;
+      }
+      saving = false;
+      btn.removeAttribute('aria-disabled');
+      btn.textContent = btnLabel;
+    });
+  })();
+</script>
+
+</body>
+</html>

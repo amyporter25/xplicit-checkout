@@ -7,13 +7,17 @@
 //   GHL_API_KEY      Private Integration token
 //   GHL_LOCATION_ID  Sub-account Location ID (used only to sanity-check config)
 
+const { PREVIEW_CONTACT_ID } = require('./_offers');
+
 const GHL_API_BASE = 'https://services.leadconnectorhq.com';
 const GHL_API_VERSION = '2021-07-28';
 
 // Whitelist of allowed events → note body. Add new events here as the funnel grows.
 const EVENT_NOTES = {
   viewed_step_2: 'Viewed Step 2 checkout page',
-  reached_success: 'Reached post-payment confirmation page'
+  reached_success: 'Reached post-payment confirmation page',
+  teen_viewed_step_2: 'Viewed Teen Program Step 2 checkout page',
+  teen_reached_success: 'Reached Teen Program post-payment confirmation page'
 };
 
 module.exports = async function handler(req, res) {
@@ -43,6 +47,10 @@ module.exports = async function handler(req, res) {
   const noteBody = EVENT_NOTES[event];
   if (!noteBody) {
     return res.status(400).json({ error: 'Unknown event' });
+  }
+
+  if (contactId === PREVIEW_CONTACT_ID) {
+    return res.status(200).json({ logged: false });
   }
 
   try {

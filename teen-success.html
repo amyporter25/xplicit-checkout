@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You’re signed up | Xplicit Fitness Teen Program</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/teen.css">
+<script src="https://links.xplicitfitness.com/js/external-tracking.js" data-tracking-id="tk_a6bbcc7899504fcebe10c85d2678a8f4"></script>
+</head>
+<body>
+
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<header class="top dark">
+  <div class="wrap">
+    <img src="/images/xplicit-logo.png" alt="Xplicit Fitness">
+    <p>Serving San Diego since 2010</p>
+  </div>
+</header>
+
+<main id="main" class="done">
+  <h1>Your teen is <span class="mark">in.</span></h1>
+  <p class="lede">Thanks for signing up for the 2-week Teen Program. We received your $19.99 payment.</p>
+  <div class="card">
+    <h2>What happens next</h2>
+    <ol class="steps">
+      <li>We&rsquo;ll call you for a quick intro call and set up your teen&rsquo;s first class.</li>
+      <li>If your teen is under 18, you&rsquo;ll sign a liability waiver before that class.</li>
+      <li>On the day, they need comfortable workout clothes, athletic shoes, and water.</li>
+    </ol>
+  </div>
+  <p>Don&rsquo;t want to wait? Call us at <a href="tel:6198318726">619-831-8726</a>.</p>
+</main>
+
+<footer>
+  <p>6628-A Mission Gorge Road, San Diego, CA 92120 &middot; <a href="tel:6198318726">619-831-8726</a></p>
+  <p>&copy; 2026 Xplicit Fitness</p>
+</footer>
+
+<script>
+  try {
+    const contactId = sessionStorage.getItem('xplicit_teen_contactId');
+    if (contactId) {
+      fetch('/api/log-activity', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contactId: contactId, event: 'teen_reached_success' }),
+        keepalive: true
+      }).catch(function () {});
+    }
+    ['contactId', 'email', 'step2_logged'].forEach(function (key) {
+      sessionStorage.removeItem('xplicit_teen_' + key);
+    });
+  } catch (e) {}
+</script>
+
+</body>
+</html>

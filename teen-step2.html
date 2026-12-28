@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 2: Pay $19.99 | Xplicit Fitness Teen Program</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/teen.css">
+<script src="https://links.xplicitfitness.com/js/external-tracking.js" data-tracking-id="tk_a6bbcc7899504fcebe10c85d2678a8f4"></script>
+</head>
+<body>
+
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<header class="top dark">
+  <div class="wrap">
+    <img src="/images/xplicit-logo.png" alt="Xplicit Fitness">
+    <p>Serving San Diego since 2010</p>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+  <section class="hero">
+    <h1>Lock in their<br><span class="mark">two weeks.</span></h1>
+    <p class="lede">We have your details. Pay online now to save your teen&rsquo;s spot in the program, and we&rsquo;ll call you to set up their first class.</p>
+  </section>
+
+  <div class="checkout">
+    <section class="card pay" aria-labelledby="pay-title">
+      <p class="step">Step 2 of 2</p>
+      <h2 id="pay-title">Your order</h2>
+      <p>2-week Teen Program, boxing + strength</p>
+      <p class="total"><span>Total today</span> <span class="price">$19.99</span></p>
+      <button type="button" class="btn" id="pay-btn">Pay $19.99</button>
+      <p class="form-error" id="pay-error" role="alert"></p>
+      <p class="fine">You&rsquo;ll enter your card on Stripe&rsquo;s secure page. This is a one-time payment that doesn&rsquo;t renew. Limit 1 per customer.</p>
+      <p class="fine">Rather talk first? We&rsquo;ll call you, or you can call us at <a href="tel:6198318726">619-831-8726</a>.</p>
+    </section>
+
+    <div>
+      <section class="block">
+        <h2>What they get</h2>
+        <ul class="list">
+          <li>Two weeks of teen boxing + strength classes, held on Sunday mornings</li>
+          <li>Coaches who teach the fundamentals step by step</li>
+          <li>A beginner-friendly class for all fitness levels</li>
+          <li>A positive and encouraging community</li>
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2>What happens next</h2>
+        <ol class="steps">
+          <li>You pay $19.99 on the next page.</li>
+          <li>We call you for a quick intro call and set up your teen&rsquo;s first class.</li>
+          <li>You sign a liability waiver before that class if your teen is under 18.</li>
+          <li>Your teen shows up in workout clothes and athletic shoes, with water.</li>
+        </ol>
+      </section>
+
+      <section class="block">
+        <h2>Questions parents ask</h2>
+        <details>
+          <summary>Does my teen need boxing experience?</summary>
+          <p>Not at all. The program is designed to welcome beginners. We teach the fundamentals step by step in a supportive environment.</p>
+        </details>
+        <details>
+          <summary>Is this only for athletic teens?</summary>
+          <p>No. It&rsquo;s for teens at all fitness levels, including those who have never played a traditional sport or haven&rsquo;t found an activity they enjoy yet.</p>
+        </details>
+        <details>
+          <summary>Will my teen be fighting?</summary>
+          <p>No. The focus is on fitness, skill development, confidence, discipline, and community, not on putting teens into fights.</p>
+        </details>
+        <details>
+          <summary>What should they bring?</summary>
+          <p>Comfortable workout clothes, athletic shoes, and water. We&rsquo;ll help with any boxing equipment questions on the intro call.</p>
+        </details>
+        <details>
+          <summary>Why do you need to call me?</summary>
+          <p>We do a quick intro call with a parent or guardian before every teen&rsquo;s first class, so we can get them set up.</p>
+        </details>
+        <details>
+          <summary>What if we need to change a class?</summary>
+          <p>Please give us at least 5 hours notice.</p>
+        </details>
+        <details>
+          <summary>What happens after two weeks?</summary>
+          <p>You decide. The $19.99 is a one-time payment and nothing renews on its own.</p>
+        </details>
+      </section>
+
+      <figure class="quote">
+        <blockquote>&ldquo;If you&rsquo;re looking for community, discipline &amp; a fun time while getting a workout in&hellip; this is exactly where to do it.&rdquo;</blockquote>
+        <figcaption>Donevan A., Xplicit member, Google review</figcaption>
+      </figure>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer>
+  <p>6628-A Mission Gorge Road, San Diego, CA 92120 &middot; <a href="tel:6198318726">619-831-8726</a></p>
+  <p>&copy; 2026 Xplicit Fitness</p>
+</footer>
+
+<script>
+  (function () {
+    const btn = document.getElementById('pay-btn');
+    const errEl = document.getElementById('pay-error');
+    const btnLabel = btn.textContent;
+    let busy = false;
+    let contactId = '';
+    let email = '';
+    try {
+      contactId = sessionStorage.getItem('xplicit_teen_contactId') || '';
+      email = sessionStorage.getItem('xplicit_teen_email') || '';
+    } catch (e) {}
+
+    if (!contactId) {
+      window.location.replace('/teen');
+      return;
+    }
+
+    try {
+      if (!sessionStorage.getItem('xplicit_teen_step2_logged')) {
+        sessionStorage.setItem('xplicit_teen_step2_logged', '1');
+        fetch('/api/log-activity', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contactId: contactId, event: 'teen_viewed_step_2' })
+        }).catch(function () {});
+      }
+    } catch (e) {}
+
+    function reset() {
+      busy = false;
+      btn.removeAttribute('aria-disabled');
+      btn.textContent = btnLabel;
+    }
+    // Coming back from Stripe with the browser's Back button can restore this page mid-click.
+    window.addEventListener('pageshow', reset);
+
+    btn.addEventListener('click', async function () {
+      if (busy) return;
+      busy = true;
+      errEl.textContent = '';
+      btn.setAttribute('aria-disabled', 'true');
+      btn.textContent = 'Opening checkout…';
+      try {
+        const res = await fetch('/api/create-checkout-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contactId: contactId, email: email, offer: 'teen' })
+        });
+        const data = await res.json().catch(function () { return {}; });
+        if (!res.ok || !data.url) {
+          throw new Error(data.error || 'Could not start checkout. Please try again, or call us at 619-831-8726.');
+        }
+        window.location.href = data.url;
+      } catch (err) {
+        reset();
+        errEl.textContent = err.message;
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>

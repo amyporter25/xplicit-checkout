@@ -202,6 +202,22 @@ Browser lands on success.html
 
 ---
 
+## Teen Program funnel
+
+A second two-step funnel, 2 weeks for $19.99, that shares the `/api` functions with the 10 for $29 funnel.
+
+| Page | File | What it does |
+|---|---|---|
+| Step 1, `/teen` | `teen.html` | Parent's details go to GHL with the tag `teen step 1 form` |
+| Step 2 | `teen-step2.html` | Opens Stripe Checkout for $19.99 |
+| Thank you | `teen-success.html` | Says the team will call to set up the first class |
+
+The tag `teen step 2 form` is added only after Stripe confirms payment. The price, product name and both tags are in `api/_offers.js`. If the price changes there, change it in the three pages too. It needs no new environment variables or Stripe webhook.
+
+On Vercel preview links the teen pages can be clicked through, but no contact is saved and no card is charged. Test for real on the live site.
+
+---
+
 ## Review page
 
 `review.html` (served at `/review`) with `api/review.js`. A person taps 1 to 5 stars. Five stars goes to Google. Fewer than five opens a feedback form for the team.

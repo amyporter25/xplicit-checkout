@@ -1,3 +1,6 @@
 {
-  "rewrites": [{ "source": "/review", "destination": "/review.html" }]
+  "rewrites": [
+    { "source": "/review", "destination": "/review.html" },
+    { "source": "/teen", "destination": "/teen.html" }
+  ]
 }

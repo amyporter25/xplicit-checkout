@@ -1,5 +1,5 @@
 // Vercel serverless function: POST /api/create-checkout-session
-// Creates a one-time Stripe Checkout session for the $29 / 10-class pack.
+// Creates a one-time Stripe Checkout session for the $29 / 10-class pack or the teen offer.
 // Stores the GHL contactId in session metadata so the webhook can tag the contact after payment.
 // Returns { url } — the browser then redirects to Stripe.
 //
@@ -12,6 +12,7 @@
 //   PRODUCT_CURRENCY    defaults to "usd"
 
 const Stripe = require('stripe');
+const { getOffer, isTeenPreview } = require('./_offers');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -19,15 +20,6 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const stripeKey = process.env.STRIPE_SECRET_KEY;
-  const baseUrl = process.env.PUBLIC_BASE_URL;
-  if (!stripeKey || !baseUrl) {
-    console.error('Missing STRIPE_SECRET_KEY or PUBLIC_BASE_URL env vars');
-    return res.status(500).json({ error: 'Server is not configured. Please contact the site owner.' });
-  }
-
-  const productName = process.env.PRODUCT_NAME || '10-Class Pack';
-  const productAmount = parseInt(process.env.PRODUCT_AMOUNT, 10) || 2900; // cents
   const productCurrency = (process.env.PRODUCT_CURRENCY || 'usd').toLowerCase();
 
   let body = req.body;
@@ -42,6 +34,24 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Missing contactId. Please start at Step 1.' });
   }
 
+  const offer = getOffer(body.offer);
+  if (isTeenPreview(body.offer)) {
+    return res.status(200).json({ url: offer.successPath });
+  }
+
+  const stripeKey = process.env.STRIPE_SECRET_KEY;
+  const baseUrl = process.env.PUBLIC_BASE_URL;
+  if (!stripeKey || !baseUrl) {
+    console.error('Missing STRIPE_SECRET_KEY or PUBLIC_BASE_URL env vars');
+    return res.status(500).json({ error: 'Server is not configured. Please contact the site owner.' });
+  }
+
+  const productData = { name: offer.productName };
+  if (offer.productDescription) productData.description = offer.productDescription;
+
+  // The webhook uses these to find the GHL contact and pick the right tag.
+  const metadata = { ghl_contact_id: contactId, offer: body.offer === 'teen' ? 'teen' : 'intro' };
+
   try {
     const stripe = Stripe(stripeKey);
     const sessionParams = {
@@ -51,19 +61,19 @@ module.exports = async function handler(req, res) {
         {
           price_data: {
             currency: productCurrency,
-            product_data: { name: productName },
-            unit_amount: productAmount
+            product_data: productData,
+            unit_amount: offer.amount
           },
           quantity: 1
         }
       ],
       // Critical: pass contactId through Stripe so the webhook can match the payment back to the GHL contact.
-      metadata: { ghl_contact_id: contactId },
+      metadata: metadata,
       payment_intent_data: {
-        metadata: { ghl_contact_id: contactId }
+        metadata: metadata
       },
-      success_url: `${baseUrl}/success.html?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${baseUrl}/step2.html`,
+      success_url: `${baseUrl}${offer.successPath}?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${baseUrl}${offer.cancelPath}`,
       allow_promotion_codes: false
     };
     if (customerEmail && /^\S+@\S+\.\S+$/.test(customerEmail)) {
