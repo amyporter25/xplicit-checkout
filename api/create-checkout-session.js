@@ -10,6 +10,7 @@
 //   PUBLIC_BASE_URL     e.g. https://your-domain.vercel.app  (used for success/cancel redirects)
 // Optional env vars:
 //   STRIPE_PUBLISHABLE_KEY  pk_test_... or pk_live_..., from the same Stripe account and mode as the secret key
+//   STRIPE_SECRET_KEY_TEST, STRIPE_PUBLISHABLE_KEY_TEST  test keys, used by the teen page on Vercel previews
 //   PRODUCT_NAME        defaults to "10-Class Pack"
 //   PRODUCT_AMOUNT      price in cents, defaults to 2900 ($29.00)
 //   PRODUCT_CURRENCY    defaults to "usd"
@@ -41,10 +42,11 @@ module.exports = async function handler(req, res) {
   }
 
   const offer = getOffer(body.offer);
-  const stripeKey = process.env.STRIPE_SECRET_KEY;
-  const publishableKey = process.env.STRIPE_PUBLISHABLE_KEY || '';
   const embedded = body.embedded === true && body.offer === 'teen';
   const preview = isTeenPreview(body.offer);
+  const keySuffix = preview ? '_TEST' : '';
+  const stripeKey = process.env['STRIPE_SECRET_KEY' + keySuffix];
+  const publishableKey = process.env['STRIPE_PUBLISHABLE_KEY' + keySuffix] || '';
 
   // A preview only ever talks to Stripe's test mode, so it can't charge a real card.
   const testKeys = /^(sk|rk)_test_/.test(stripeKey || '') && /^pk_test_/.test(publishableKey);

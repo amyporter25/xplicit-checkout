@@ -216,7 +216,7 @@ The tag `teen step 2 form` is added only after Stripe confirms payment. The pric
 
 **The payment form needs one more environment variable:** `STRIPE_PUBLISHABLE_KEY` (starts with `pk_`), from the same Stripe account and mode as `STRIPE_SECRET_KEY`. Without it, step 2 shows a Pay button that opens Stripe's own page. The form's API version in `api/create-checkout-session.js` and the Stripe.js version in `teen-step2.html` must match, so change them together.
 
-On Vercel preview links no contact is saved in GHL and no real card can be charged. To try the form there, add Stripe **test** keys (`sk_test_...` and `pk_test_...`) to Vercel for the Preview environment only, then pay with the card `4242 4242 4242 4242`. Previews ignore live keys. The GHL tag can only be tested on the live site.
+On Vercel preview links no contact is saved in GHL and no real card can be charged. To try the form there, add Stripe **test** keys to Vercel for the Preview environment only, named `STRIPE_SECRET_KEY_TEST` (`sk_test_...`) and `STRIPE_PUBLISHABLE_KEY_TEST` (`pk_test_...`). Then pay with the card `4242 4242 4242 4242`. The teen page never uses live keys on a preview. The GHL tag can only be tested on the live site.
 
 ---
 
