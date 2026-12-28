@@ -47,7 +47,8 @@ h2 { font-size: clamp(26px, 4vw, 40px); line-height: 1.05; margin-bottom: 22px; 
 .mark { background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 94%, transparent 94%); }
 .lede { font-size: 18px; color: var(--ink-soft); max-width: 34em; }
 .hero-grid { display: grid; gap: 28px; }
-.hero-photo { width: 100%; height: 230px; object-fit: cover; object-position: center 24%; border-radius: 18px; margin-top: 24px; }
+/* Trims only the empty space above his head, so the whole punch stays in view. */
+.hero-photo { width: 100%; max-width: 260px; height: auto; aspect-ratio: 654 / 790; object-fit: cover; object-position: bottom; border-radius: 18px; margin: 20px auto 0; }
 
 .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 26px 22px; }
 .step { font-size: 13px; font-weight: 800; color: var(--gray); margin-bottom: 4px; }
@@ -137,7 +138,7 @@ main a { color: inherit; }
 @media (min-width: 900px) {
   .hero { padding: 48px 0 64px; }
   .hero-grid { grid-template-columns: 1fr 430px; gap: 56px; align-items: start; }
-  .hero-photo { height: 460px; object-position: center 22%; }
+  .hero-photo { max-width: 480px; margin: 28px 0 0; }
   .card { padding: 30px 28px; }
   .split { grid-template-columns: 1fr 1fr; gap: 56px; }
   .checkout { grid-template-columns: 1fr 460px; gap: 48px; }
