@@ -102,6 +102,8 @@ module.exports = async function handler(req, res) {
       sessionParams.ui_mode = 'embedded_page';
       // This API version renamed payment_method_types.
       sessionParams.allowed_payment_method_types = ['card'];
+      // Without this, Stripe adds its own Link sign-up and a "Bank, $5 back" offer to the form.
+      sessionParams.wallet_options = { link: { display: 'never' } };
       sessionParams.redirect_on_completion = 'never';
     } else {
       sessionParams.payment_method_types = ['card'];
