@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/teen.css">
+<script src="https://js.stripe.com/endive/stripe.js" defer></script>
 <script src="https://links.xplicitfitness.com/js/external-tracking.js" data-tracking-id="tk_a6bbcc7899504fcebe10c85d2678a8f4"></script>
 </head>
 <body>
@@ -34,9 +35,12 @@
       <h2 id="pay-title">Your order</h2>
       <p>Level Up, 2 weeks of teen boxing + strength</p>
       <p class="total"><span>Total today</span> <span class="price">$19</span></p>
-      <button type="button" class="btn" id="pay-btn">Pay $19</button>
+      <p id="pay-status" role="status">Loading the secure payment form&hellip;</p>
+      <div id="pay-form"></div>
+      <p class="preview-note" id="preview-note" hidden>Preview only: Stripe&rsquo;s payment form shows here once test keys are added. <a href="/teen-success.html">See the thank-you page</a></p>
       <p class="form-error" id="pay-error" role="alert"></p>
-      <p class="fine">You&rsquo;ll enter your card on Stripe&rsquo;s secure page. This is a one-time payment that doesn&rsquo;t renew. Limit 1 per customer.</p>
+      <button type="button" class="btn" id="pay-btn" hidden>Pay $19</button>
+      <p class="fine">Payments are handled by Stripe, and your card details go straight to them. This is a one-time payment that doesn&rsquo;t renew. Limit 1 per customer.</p>
       <p class="fine">Rather talk first? We&rsquo;ll call you, or you can call us at <a href="tel:6198318726">619-831-8726</a>.</p>
     </section>
 
@@ -54,7 +58,7 @@
       <section class="block">
         <h2>What happens next</h2>
         <ol class="steps">
-          <li>You pay $19 on the next page.</li>
+          <li>You pay $19 on this page.</li>
           <li>We call you for a quick intro call and set up your teen&rsquo;s first class.</li>
           <li>You sign a liability waiver before that class.</li>
           <li>Your teen shows up in comfortable athletic clothes with a water bottle.</li>
@@ -140,6 +144,54 @@
       }
     } catch (e) {}
 
+    const formEl = document.getElementById('pay-form');
+    const statusEl = document.getElementById('pay-status');
+    const LOAD_ERROR = 'The payment form didn’t load. You can pay on Stripe’s page instead.';
+
+    async function startCheckout(embedded) {
+      const res = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contactId: contactId, email: email, offer: 'teen', embedded: embedded })
+      });
+      const data = await res.json().catch(function () { return {}; });
+      if (!res.ok) {
+        throw new Error(data.error || 'Could not start checkout. Please try again, or call us at 619-831-8726.');
+      }
+      return data;
+    }
+
+    // The button opens Stripe's own page. It only shows if the form can't be shown here.
+    function showButton(message) {
+      formEl.hidden = true;
+      statusEl.textContent = '';
+      errEl.textContent = message || '';
+      btn.hidden = false;
+    }
+
+    async function showForm() {
+      try {
+        const data = await startCheckout(true);
+        if (data.preview) {
+          statusEl.textContent = '';
+          document.getElementById('preview-note').hidden = false;
+          return;
+        }
+        if (!data.clientSecret) return showButton();
+        if (!window.Stripe) return showButton(LOAD_ERROR);
+        const checkout = await window.Stripe(data.publishableKey).createEmbeddedCheckoutPage({
+          fetchClientSecret: function () { return Promise.resolve(data.clientSecret); },
+          onComplete: function () { window.location.href = '/teen-success.html'; }
+        });
+        checkout.mount(formEl);
+        statusEl.textContent = '';
+      } catch (err) {
+        console.error('Payment form failed', err);
+        showButton(LOAD_ERROR);
+      }
+    }
+    showForm();
+
     function reset() {
       busy = false;
       btn.removeAttribute('aria-disabled');
@@ -155,15 +207,8 @@
       btn.setAttribute('aria-disabled', 'true');
       btn.textContent = 'Opening checkout…';
       try {
-        const res = await fetch('/api/create-checkout-session', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contactId: contactId, email: email, offer: 'teen' })
-        });
-        const data = await res.json().catch(function () { return {}; });
-        if (!res.ok || !data.url) {
-          throw new Error(data.error || 'Could not start checkout. Please try again, or call us at 619-831-8726.');
-        }
+        const data = await startCheckout(false);
+        if (!data.url) throw new Error('Could not start checkout. Please try again, or call us at 619-831-8726.');
         window.location.href = data.url;
       } catch (err) {
         reset();

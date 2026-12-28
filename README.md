@@ -209,12 +209,14 @@ A second two-step funnel, 2 weeks for $19, that shares the `/api` functions with
 | Page | File | What it does |
 |---|---|---|
 | Step 1, `/teen` | `teen.html` | Parent's details go to GHL with the tag `teen step 1 form` |
-| Step 2 | `teen-step2.html` | Opens Stripe Checkout for $19 |
+| Step 2 | `teen-step2.html` | Shows Stripe's $19 payment form inside the page |
 | Thank you | `teen-success.html` | Says the team will call to set up the first class |
 
-The tag `teen step 2 form` is added only after Stripe confirms payment. The price, product name and both tags are in `api/_offers.js`. If the price changes there, change it in the three pages too. It needs no new environment variables or Stripe webhook.
+The tag `teen step 2 form` is added only after Stripe confirms payment. The price, product name and both tags are in `api/_offers.js`. If the price changes there, change it in the three pages too. It uses the same Stripe webhook as the $29 funnel.
 
-On Vercel preview links the teen pages can be clicked through, but no contact is saved and no card is charged. Test for real on the live site.
+**The payment form needs one more environment variable:** `STRIPE_PUBLISHABLE_KEY` (starts with `pk_`), from the same Stripe account and mode as `STRIPE_SECRET_KEY`. Without it, step 2 shows a Pay button that opens Stripe's own page. The form's API version in `api/create-checkout-session.js` and the Stripe.js version in `teen-step2.html` must match, so change them together.
+
+On Vercel preview links no contact is saved in GHL and no real card can be charged. To try the form there, add Stripe **test** keys (`sk_test_...` and `pk_test_...`) to Vercel for the Preview environment only, then pay with the card `4242 4242 4242 4242`. Previews ignore live keys. The GHL tag can only be tested on the live site.
 
 ---
 

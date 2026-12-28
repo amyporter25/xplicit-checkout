@@ -2,17 +2,23 @@
 // Creates a one-time Stripe Checkout session for the $29 / 10-class pack or the teen offer.
 // Stores the GHL contactId in session metadata so the webhook can tag the contact after payment.
 // Returns { url } — the browser then redirects to Stripe.
+// The teen page sends { embedded: true } to show Stripe's form inside the page instead. That returns
+// { clientSecret, publishableKey }, or { embedded: false } if no publishable key is set.
 //
 // Required env vars:
 //   STRIPE_SECRET_KEY   sk_test_... or sk_live_...
 //   PUBLIC_BASE_URL     e.g. https://your-domain.vercel.app  (used for success/cancel redirects)
 // Optional env vars:
+//   STRIPE_PUBLISHABLE_KEY  pk_test_... or pk_live_..., from the same Stripe account and mode as the secret key
 //   PRODUCT_NAME        defaults to "10-Class Pack"
 //   PRODUCT_AMOUNT      price in cents, defaults to 2900 ($29.00)
 //   PRODUCT_CURRENCY    defaults to "usd"
 
 const Stripe = require('stripe');
 const { getOffer, isTeenPreview } = require('./_offers');
+
+// Must match the Stripe.js version loaded in teen-step2.html.
+const EMBEDDED_API_VERSION = '2026-12-16.endive';
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -35,13 +41,22 @@ module.exports = async function handler(req, res) {
   }
 
   const offer = getOffer(body.offer);
-  if (isTeenPreview(body.offer)) {
-    return res.status(200).json({ url: offer.successPath });
+  const stripeKey = process.env.STRIPE_SECRET_KEY;
+  const publishableKey = process.env.STRIPE_PUBLISHABLE_KEY || '';
+  const embedded = body.embedded === true && body.offer === 'teen';
+  const preview = isTeenPreview(body.offer);
+
+  // A preview only ever talks to Stripe's test mode, so it can't charge a real card.
+  const testKeys = /^(sk|rk)_test_/.test(stripeKey || '') && /^pk_test_/.test(publishableKey);
+  if (preview && !(embedded && testKeys)) {
+    return res.status(200).json(embedded ? { preview: true } : { url: offer.successPath });
+  }
+  if (embedded && !publishableKey) {
+    return res.status(200).json({ embedded: false });
   }
 
-  const stripeKey = process.env.STRIPE_SECRET_KEY;
   const baseUrl = process.env.PUBLIC_BASE_URL;
-  if (!stripeKey || !baseUrl) {
+  if (!stripeKey || (!baseUrl && !embedded)) {
     console.error('Missing STRIPE_SECRET_KEY or PUBLIC_BASE_URL env vars');
     return res.status(500).json({ error: 'Server is not configured. Please contact the site owner.' });
   }
@@ -50,7 +65,9 @@ module.exports = async function handler(req, res) {
   if (offer.productDescription) productData.description = offer.productDescription;
 
   // The webhook uses these to find the GHL contact and pick the right tag.
-  const metadata = { ghl_contact_id: contactId, offer: body.offer === 'teen' ? 'teen' : 'intro' };
+  // A preview saves no contact, so there is none to tag.
+  const metadata = { offer: body.offer === 'teen' ? 'teen' : 'intro' };
+  if (!preview) metadata.ghl_contact_id = contactId;
 
   try {
     const stripe = Stripe(stripeKey);
@@ -72,12 +89,21 @@ module.exports = async function handler(req, res) {
       payment_intent_data: {
         metadata: metadata
       },
-      success_url: `${baseUrl}${offer.successPath}?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${baseUrl}${offer.cancelPath}`,
       allow_promotion_codes: false
     };
+    if (embedded) {
+      sessionParams.ui_mode = 'embedded_page';
+      sessionParams.redirect_on_completion = 'never';
+    } else {
+      sessionParams.success_url = `${baseUrl}${offer.successPath}?session_id={CHECKOUT_SESSION_ID}`;
+      sessionParams.cancel_url = `${baseUrl}${offer.cancelPath}`;
+    }
     if (customerEmail && /^\S+@\S+\.\S+$/.test(customerEmail)) {
       sessionParams.customer_email = customerEmail;
+    }
+    if (embedded) {
+      const session = await stripe.checkout.sessions.create(sessionParams, { apiVersion: EMBEDDED_API_VERSION });
+      return res.status(200).json({ clientSecret: session.client_secret, publishableKey });
     }
     const session = await stripe.checkout.sessions.create(sessionParams);
 

@@ -77,6 +77,9 @@ h2 { font-size: clamp(26px, 4vw, 40px); line-height: 1.05; margin-bottom: 22px; 
 .btn[aria-disabled="true"] { opacity: 0.75; cursor: progress; }
 .dark .btn { background: var(--yellow); color: var(--ink); width: auto; display: inline-flex; }
 .dark .btn:hover { background: #FFD75A; }
+.btn[hidden] { display: none; }
+.form-error:not(:empty) + .btn { margin-top: 14px; }
+.preview-note { border: 1.5px dashed var(--field-line); border-radius: 12px; padding: 16px; }
 .fine { font-size: 14px; color: var(--gray); margin-top: 14px; }
 
 .band { padding: 52px 0; }
@@ -137,8 +140,8 @@ main a { color: inherit; }
   .hero-photo { height: 460px; object-position: center 22%; }
   .card { padding: 30px 28px; }
   .split { grid-template-columns: 1fr 1fr; gap: 56px; }
-  .checkout { grid-template-columns: 1fr 410px; gap: 56px; }
-  .checkout .pay { order: 2; position: sticky; top: 20px; }
+  .checkout { grid-template-columns: 1fr 460px; gap: 48px; }
+  .checkout .pay { order: 2; }
 }
 @media (max-width: 480px) { .top p { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
