@@ -217,7 +217,7 @@ Browser lands on success.html
 
 1. The follow-up texts link to `https://join.xplicitfitness.com/teen/pay?c={{contact.id}}`. It's the same page, and the id ties the payment to that contact.
 2. A parent who comes straight from the lead form has no id. Stripe asks for their email and phone, and the webhook finds the contact with either one. If two contacts match, it picks the one tagged `teen step 1 form`.
-3. If nobody matches, it creates the contact from the payment details.
+3. If nobody matches, it creates the contact from the payment details and also adds the tag `teen check match`. That starts a GHL alert asking Chad to check who paid.
 
 The tag `teen step 2 form` is added only after Stripe confirms payment. The price, product name and both tags are in `api/_offers.js`. If the price changes there, change it in the two pages too. It uses the same Stripe webhook as the $29 funnel.
 

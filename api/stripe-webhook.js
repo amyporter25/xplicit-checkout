@@ -25,7 +25,7 @@ function readRawBody(req) {
   });
 }
 
-async function addTagToContact(contactId, tagName) {
+async function addTagsToContact(contactId, tags) {
   const apiKey = process.env.GHL_API_KEY;
   if (!apiKey || !contactId) return;
 
@@ -37,7 +37,7 @@ async function addTagToContact(contactId, tagName) {
       'Content-Type': 'application/json',
       Accept: 'application/json'
     },
-    body: JSON.stringify({ tags: [tagName] })
+    body: JSON.stringify({ tags })
   });
   if (!response.ok) {
     const text = await response.text();
@@ -65,10 +65,11 @@ async function ghl(path, options) {
 
 // Finds the contact for a payment that came without a contact id. Looks up the email and the phone separately,
 // because a parent may use one email on the ad's lead form and another at checkout.
-async function findContactId(customer, offer) {
+// Returns { id, unmatched }. unmatched means nobody was found, so a new contact was created.
+async function findPayer(customer, offer) {
   const email = (customer.email || '').trim().toLowerCase();
   const phone = (customer.phone || '').trim();
-  if (!email && !phone) return null;
+  if (!email && !phone) return {};
   const locationId = process.env.GHL_LOCATION_ID;
 
   const matches = [];
@@ -85,7 +86,7 @@ async function findContactId(customer, offer) {
   }
   // If they point to two people, the one who came in through this offer is the one paying.
   const match = matches.find((c) => (c.tags || []).includes(offer.step1Tag)) || matches[0];
-  if (match) return match.id;
+  if (match) return { id: match.id, unmatched: false };
 
   // Nobody yet: the payment beat the lead form into GHL, or they never filled it in.
   // GHL joins the two by email or phone when the lead form arrives.
@@ -97,7 +98,8 @@ async function findContactId(customer, offer) {
   if (rest.length) contact.lastName = rest.join(' ');
   // No tags here: on an existing contact, this list would replace all of their tags.
   const created = await ghl('/contacts/upsert', { method: 'POST', body: JSON.stringify(contact) });
-  return (created.contact && created.contact.id) || null;
+  // If a lookup above failed, the upsert may still have matched someone; `new` tells us.
+  return { id: created.contact && created.contact.id, unmatched: created.new !== false };
 }
 
 async function handler(req, res) {
@@ -131,21 +133,26 @@ async function handler(req, res) {
       const session = event.data.object;
       const metadata = session.metadata || {};
       const offer = getOffer(metadata.offer);
-      const tagName = offer.step2Tag;
       let contactId = metadata.ghl_contact_id || null;
-      const findPayer = () => findContactId(session.customer_details || {}, offer);
-      if (!contactId && metadata.offer === 'teen') contactId = await findPayer();
+      let tags = [offer.step2Tag];
+      const usePayerDetails = async () => {
+        const payer = await findPayer(session.customer_details || {}, offer);
+        contactId = payer.id || null;
+        // Starts the GHL alert that asks the team to check who paid.
+        if (payer.unmatched) tags = [offer.step2Tag, offer.unmatchedTag];
+      };
+      if (!contactId && metadata.offer === 'teen') await usePayerDetails();
       if (contactId) {
         try {
-          await addTagToContact(contactId, tagName);
+          await addTagsToContact(contactId, tags);
         } catch (err) {
           // A mistyped or deleted contact id in a payment link would fail on every retry.
           if (metadata.offer !== 'teen' || !metadata.ghl_contact_id || ![400, 404].includes(err.status)) throw err;
-          contactId = await findPayer();
+          await usePayerDetails();
           if (!contactId) throw err;
-          await addTagToContact(contactId, tagName);
+          await addTagsToContact(contactId, tags);
         }
-        console.log(`Tagged GHL contact ${contactId} with "${tagName}"`);
+        console.log(`Tagged GHL contact ${contactId} with "${tags.join('", "')}"`);
       } else {
         console.warn('checkout.session.completed could not be matched to a GHL contact', session.id);
       }
