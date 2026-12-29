@@ -2,6 +2,7 @@
   "rewrites": [
     { "source": "/review", "destination": "/review.html" },
     { "source": "/teen", "destination": "/teen.html" },
-    { "source": "/teen/pay", "destination": "/teen-step2.html" }
+    { "source": "/teen/pay", "destination": "/teen.html" },
+    { "source": "/teen-step2.html", "destination": "/teen.html" }
   ]
 }

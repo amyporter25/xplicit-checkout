@@ -48,22 +48,12 @@ h2 { font-size: clamp(26px, 4vw, 40px); line-height: 1.05; margin-bottom: 22px; 
 .lede { font-size: 18px; color: var(--ink-soft); max-width: 34em; }
 .hero-grid { display: grid; gap: 28px; }
 /* Trims only the empty space above his head, so the whole punch stays in view. */
-.hero-photo { width: 100%; max-width: 260px; height: auto; aspect-ratio: 654 / 790; object-fit: cover; object-position: bottom; border-radius: 18px; margin: 20px auto 0; }
+.hero-photo { width: 100%; max-width: 260px; height: auto; aspect-ratio: 654 / 790; object-fit: cover; object-position: bottom; border-radius: 18px; margin: 0 auto; }
+.hero-more .block { margin: 32px 0 0; }
 
 .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 26px 22px; }
-.step { font-size: 13px; font-weight: 800; color: var(--gray); margin-bottom: 4px; }
 .card h2 { font-size: 24px; margin-bottom: 6px; }
-.card .note { color: var(--gray); font-size: 15px; margin-bottom: 18px; }
 
-.field { margin-bottom: 14px; }
-.field label { display: block; font-size: 15px; font-weight: 700; margin-bottom: 5px; }
-.field input {
-  width: 100%; padding: 13px 14px; font: inherit; font-size: 16px;
-  color: var(--ink); background: #fff;
-  border: 1.5px solid var(--field-line); border-radius: 10px;
-}
-.field input[aria-invalid="true"] { border-color: var(--error); border-width: 2px; }
-.field-error { color: var(--error); font-size: 14px; font-weight: 700; margin-top: 5px; }
 .form-error { color: var(--error); font-size: 15px; font-weight: 700; }
 .form-error:not(:empty) { margin-top: 12px; }
 
@@ -113,14 +103,15 @@ h2 { font-size: clamp(26px, 4vw, 40px); line-height: 1.05; margin-bottom: 22px; 
 .close h2 { font-size: clamp(32px, 6vw, 58px); margin-bottom: 14px; }
 .close p { max-width: 32em; margin: 0 auto 26px; }
 
-.checkout { display: grid; gap: 28px; padding-bottom: 52px; }
-.checkout .card { align-self: start; }
+.pay { align-self: start; min-width: 0; }
+.match { margin-bottom: 18px; }
+.info { display: grid; gap: 40px; }
 .total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; background: var(--yellow-light); border-radius: 12px; padding: 14px 16px; margin: 16px 0; font-weight: 700; }
 .price { font-size: 34px; line-height: 1; }
 .policy { border: 2px solid var(--ink); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; }
 .policy h3 { font-size: 16px; line-height: 1.2; margin-bottom: 6px; }
 .policy p { font-size: 15px; }
-.block { margin-bottom: 40px; }
+.block { margin-bottom: 40px; min-width: 0; }
 .block h2 { font-size: clamp(23px, 3vw, 30px); margin-bottom: 12px; }
 
 details { background: #fff; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
@@ -140,12 +131,14 @@ main a { color: inherit; }
 }
 @media (min-width: 900px) {
   .hero { padding: 48px 0 64px; }
-  .hero-grid { grid-template-columns: 1fr 430px; gap: 56px; align-items: start; }
-  .hero-photo { max-width: 480px; margin: 28px 0 0; }
+  .hero-grid { grid-template-columns: 1fr 460px; grid-template-rows: auto 1fr; gap: 28px 56px; align-items: start; }
+  .hero-photo { max-width: 480px; margin: 0; }
   .card { padding: 30px 28px; }
   .split { grid-template-columns: 1fr 1fr; gap: 56px; }
-  .checkout { grid-template-columns: 1fr 460px; gap: 48px; }
-  .checkout .pay { order: 2; }
+  .hero-text { grid-column: 1; }
+  .hero-more { grid-column: 1; }
+  .pay { grid-column: 2; grid-row: 1 / span 2; }
+  .info { grid-template-columns: 1fr 1fr; gap: 56px; }
 }
 @media (max-width: 480px) { .top p { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

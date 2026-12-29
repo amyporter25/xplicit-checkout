@@ -18,8 +18,8 @@
 const Stripe = require('stripe');
 const { getOffer, isTeenPreview } = require('./_offers');
 
-// Must match the Stripe.js version loaded in teen-step2.html.
-const EMBEDDED_API_VERSION = '2026-12-16.endive';
+// Must match the Stripe.js version loaded in teen.html.
+const TEEN_API_VERSION = '2026-12-16.endive';
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -37,12 +37,14 @@ module.exports = async function handler(req, res) {
 
   const contactId = typeof body.contactId === 'string' ? body.contactId.trim() : '';
   const customerEmail = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
-  if (!contactId) {
+  // Teen parents can come straight from the ad's lead form, with no contact id yet.
+  if (!contactId && body.offer !== 'teen') {
     return res.status(400).json({ error: 'Missing contactId. Please start at Step 1.' });
   }
 
   const offer = getOffer(body.offer);
-  const embedded = body.embedded === true && body.offer === 'teen';
+  const teen = body.offer === 'teen';
+  const embedded = body.embedded === true && teen;
   const preview = isTeenPreview(body.offer);
   const keySuffix = preview ? '_TEST' : '';
   const stripeKey = process.env['STRIPE_SECRET_KEY' + keySuffix];
@@ -50,7 +52,7 @@ module.exports = async function handler(req, res) {
 
   // A preview only ever talks to Stripe's test mode, so it can't charge a real card.
   const testKeys = /^(sk|rk)_test_/.test(stripeKey || '') && /^pk_test_/.test(publishableKey);
-  if (preview && !(embedded && testKeys)) {
+  if (preview && !testKeys) {
     // Names and key types only, never the keys themselves.
     console.log('Teen preview has no usable Stripe test keys.', JSON.stringify({
       secretKeyOk: /^(sk|rk)_test_/.test(stripeKey || ''),
@@ -63,7 +65,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ embedded: false });
   }
 
-  const baseUrl = process.env.PUBLIC_BASE_URL;
+  const baseUrl = preview ? `https://${process.env.VERCEL_URL}` : process.env.PUBLIC_BASE_URL;
   if (!stripeKey || (!baseUrl && !embedded)) {
     console.error('Missing STRIPE_SECRET_KEY or PUBLIC_BASE_URL env vars');
     return res.status(500).json({ error: 'Server is not configured. Please contact the site owner.' });
@@ -75,7 +77,7 @@ module.exports = async function handler(req, res) {
   // The webhook uses these to find the GHL contact and pick the right tag.
   // A preview saves no contact, so there is none to tag.
   const metadata = { offer: body.offer === 'teen' ? 'teen' : 'intro' };
-  if (!preview) metadata.ghl_contact_id = contactId;
+  if (!preview && contactId) metadata.ghl_contact_id = contactId;
 
   try {
     const stripe = Stripe(stripeKey);
@@ -98,26 +100,31 @@ module.exports = async function handler(req, res) {
       },
       allow_promotion_codes: false
     };
-    if (embedded) {
-      sessionParams.ui_mode = 'embedded_page';
+    // With no contact id, the webhook matches the payment by email or phone. Stripe always asks for email.
+    if (!contactId) sessionParams.phone_number_collection = { enabled: true };
+    if (teen) {
       // This API version renamed payment_method_types.
       sessionParams.allowed_payment_method_types = ['card'];
-      // Without this, Stripe adds its own Link sign-up and a "Bank, $5 back" offer to the form.
+      // Link fills in the email saved on the parent's Link account, which may not be the one they gave us.
+      // It also adds its own sign-up and a "Bank, $5 back" offer.
       sessionParams.wallet_options = { link: { display: 'never' } };
-      sessionParams.redirect_on_completion = 'never';
     } else {
       sessionParams.payment_method_types = ['card'];
+    }
+    if (embedded) {
+      sessionParams.ui_mode = 'embedded_page';
+      sessionParams.redirect_on_completion = 'never';
+    } else {
       sessionParams.success_url = `${baseUrl}${offer.successPath}?session_id={CHECKOUT_SESSION_ID}`;
       sessionParams.cancel_url = `${baseUrl}${offer.cancelPath}`;
     }
     if (customerEmail && /^\S+@\S+\.\S+$/.test(customerEmail)) {
       sessionParams.customer_email = customerEmail;
     }
+    const session = await stripe.checkout.sessions.create(sessionParams, teen ? { apiVersion: TEEN_API_VERSION } : {});
     if (embedded) {
-      const session = await stripe.checkout.sessions.create(sessionParams, { apiVersion: EMBEDDED_API_VERSION });
       return res.status(200).json({ clientSecret: session.client_secret, publishableKey });
     }
-    const session = await stripe.checkout.sessions.create(sessionParams);
 
     return res.status(200).json({ url: session.url });
   } catch (err) {

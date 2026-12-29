@@ -204,19 +204,24 @@ Browser lands on success.html
 
 ## Teen Program funnel
 
-A second two-step funnel, 2 weeks for $19, that shares the `/api` functions with the 10 for $29 funnel.
+2 weeks for $19, sold on one page that shares the `/api` functions with the 10 for $29 funnel. Parents come from a Meta (Facebook and Instagram) lead form that already took their name, email and phone, so the page doesn't ask for them again.
 
 | Page | File | What it does |
 |---|---|---|
-| Step 1, `/teen` | `teen.html` | Parent's details go to GHL with the tag `teen step 1 form` |
-| Step 2 | `teen-step2.html` | Shows Stripe's $19 payment form inside the page |
+| Info and payment, `/teen` | `teen.html` | Describes the program and shows Stripe's $19 payment form |
 | Thank you | `teen-success.html` | Says the team will call to set up the first class |
 
-**Link for follow-up texts:** `https://join.xplicitfitness.com/teen/pay?c={{contact.id}}` opens step 2 directly. GHL fills in the contact id, so the payment is matched to that parent without them filling in step 1 again. Without a valid id, the link goes to `/teen`.
+**Step 1 happens in Go High Level, not here.** When the Meta lead arrives, GHL adds the tag `teen step 1 form`, which starts the follow-up texts.
 
-The tag `teen step 2 form` is added only after Stripe confirms payment. The price, product name and both tags are in `api/_offers.js`. If the price changes there, change it in the three pages too. It uses the same Stripe webhook as the $29 funnel.
+**How a payment is matched to a parent** (`api/stripe-webhook.js`):
 
-**The payment form needs one more environment variable:** `STRIPE_PUBLISHABLE_KEY` (starts with `pk_`), from the same Stripe account and mode as `STRIPE_SECRET_KEY`. Without it, step 2 shows a Pay button that opens Stripe's own page. The form's API version in `api/create-checkout-session.js` and the Stripe.js version in `teen-step2.html` must match, so change them together.
+1. The follow-up texts link to `https://join.xplicitfitness.com/teen/pay?c={{contact.id}}`. It's the same page, and the id ties the payment to that contact.
+2. A parent who comes straight from the lead form has no id. Stripe asks for their email and phone, and the webhook finds the contact with either one. If two contacts match, it picks the one tagged `teen step 1 form`.
+3. If nobody matches, it creates the contact from the payment details and also adds the tag `teen check match`. That starts a GHL alert asking Chad to check who paid.
+
+The tag `teen step 2 form` is added only after Stripe confirms payment. The price, product name and both tags are in `api/_offers.js`. If the price changes there, change it in the two pages too. It uses the same Stripe webhook as the $29 funnel.
+
+**The payment form needs one more environment variable:** `STRIPE_PUBLISHABLE_KEY` (starts with `pk_`), from the same Stripe account and mode as `STRIPE_SECRET_KEY`. Without it, the page shows a Pay button that opens Stripe's own page. The form's API version in `api/create-checkout-session.js` and the Stripe.js version in `teen.html` must match, so change them together.
 
 On Vercel preview links no contact is saved in GHL and no real card can be charged. To try the form there, add Stripe **test** keys to Vercel for the Preview environment only, named `STRIPE_SECRET_KEY_TEST` (`sk_test_...`) and `STRIPE_PUBLISHABLE_KEY_TEST` (`pk_test_...`). Then pay with the card `4242 4242 4242 4242`. The teen page never uses live keys on a preview. The GHL tag can only be tested on the live site.
 

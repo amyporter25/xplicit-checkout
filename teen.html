@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/teen.css">
+<script src="https://js.stripe.com/endive/stripe.js" defer></script>
 <script src="https://links.xplicitfitness.com/js/external-tracking.js" data-tracking-id="tk_a6bbcc7899504fcebe10c85d2678a8f4"></script>
 </head>
 <body>
@@ -24,37 +25,40 @@
 <main id="main">
 <section class="hero">
   <div class="wrap hero-grid">
-    <div>
+    <div class="hero-text">
       <h1>Level Up.<br>Two weeks.<br><span class="mark">$19.</span></h1>
       <p class="lede"><strong>Fitness boxing for teens ages 12&ndash;17, not fighting.</strong> Non-contact, no sparring, no experience needed. Just 40 minutes that build confidence, strength, and friendships.</p>
-      <img class="hero-photo" src="/images/teen-punch.jpg" width="654" height="850" alt="Teen in an Xplicit Fitness shirt throwing a punch">
     </div>
 
-    <div class="card" id="sign-up">
-      <p class="step">Step 1 of 2</p>
-      <h2>Parents, start here</h2>
-      <p class="note">Tell us how to reach you. You won&rsquo;t pay on this step. All fields are required.</p>
-      <form id="lead-form" novalidate>
-        <div class="field">
-          <label for="name">Parent or guardian first name</label>
-          <input type="text" id="name" autocomplete="given-name" required>
-        </div>
-        <div class="field">
-          <label for="lastName">Parent or guardian last name</label>
-          <input type="text" id="lastName" autocomplete="family-name" required>
-        </div>
-        <div class="field">
-          <label for="email">Email</label>
-          <input type="email" id="email" autocomplete="email" required>
-        </div>
-        <div class="field">
-          <label for="phone">Phone</label>
-          <input type="tel" id="phone" autocomplete="tel" required>
-        </div>
-        <button type="submit" class="btn" id="lead-submit">Continue to step 2</button>
-        <p class="form-error" id="form-error" role="alert"></p>
-      </form>
-      <p class="fine">We&rsquo;ll call you for a quick intro call to get your teen set up. Classes are Sundays at 9:00 and 10:00 am.</p>
+    <section class="card pay" aria-labelledby="pay">
+      <h2 id="pay" tabindex="-1">Save your teen&rsquo;s spot</h2>
+      <p>Level Up, 2 weeks of teen boxing + strength</p>
+      <p class="total"><span>Total today</span> <span class="price">$19</span></p>
+      <div class="policy">
+        <h3>5-hour cancellation policy</h3>
+        <p>To cancel or change a class, tell us at least 5 hours before it starts. If you cancel later than that or miss the class, <strong>you forfeit your two-week promo and the $19 is not refunded.</strong></p>
+      </div>
+      <p class="match" id="match-note">Use the <strong>same email and phone number</strong> you signed up with, so we can match your payment to you.</p>
+      <p id="pay-status" role="status">Loading the secure payment form&hellip;</p>
+      <div id="pay-form"></div>
+      <p class="preview-note" id="preview-note" hidden>Preview only: Stripe&rsquo;s payment form shows here once test keys are added. <a href="/teen-success.html">See the thank-you page</a></p>
+      <p class="form-error" id="pay-error" role="alert"></p>
+      <button type="button" class="btn" id="pay-btn" hidden>Pay $19</button>
+      <p class="fine">Payments are handled by Stripe, and your card details go straight to them. This is a one-time payment that doesn&rsquo;t renew. Limit 1 per customer.</p>
+      <p class="fine">Rather talk first? We&rsquo;ll call you, or you can call us at <a href="tel:6198318726">619-831-8726</a>.</p>
+    </section>
+
+    <div class="hero-more">
+      <img class="hero-photo" src="/images/teen-punch.jpg" width="654" height="850" alt="Teen in an Xplicit Fitness shirt throwing a punch">
+      <section class="block">
+        <h2>What they get</h2>
+        <ul class="list">
+          <li>Two weeks of Level Up teen boxing + strength classes, ages 12&ndash;17</li>
+          <li>Sunday classes at 9:00 or 10:00 am, 40 minutes each</li>
+          <li>Fitness boxing with no sparring and no getting hit</li>
+          <li>Coaches who teach everything from the ground up</li>
+        </ul>
+      </section>
     </div>
   </div>
 </section>
@@ -101,11 +105,60 @@
   </div>
 </section>
 
+<section class="band white">
+  <div class="wrap info">
+    <div>
+      <section class="block">
+        <h2>What happens next</h2>
+        <ol class="steps">
+          <li>You pay $19 on this page.</li>
+          <li>We call you for a quick intro call and set up your teen&rsquo;s first class.</li>
+          <li>You sign a liability waiver before that class.</li>
+          <li>Your teen shows up in comfortable athletic clothes with a water bottle.</li>
+        </ol>
+      </section>
+
+      <figure class="quote">
+        <blockquote>&ldquo;If you&rsquo;re looking for community, discipline &amp; a fun time while getting a workout in&hellip; this is exactly where to do it.&rdquo;</blockquote>
+        <figcaption>Donevan A., Xplicit member, Google review</figcaption>
+      </figure>
+    </div>
+
+    <section class="block">
+        <h2>Questions parents ask</h2>
+        <details>
+          <summary>Is boxing safe for teens?</summary>
+          <p>Absolutely. Level Up is fitness boxing, not fighting. There&rsquo;s no sparring and no getting hit. Our coaches focus on proper technique, movement, fitness, and confidence.</p>
+        </details>
+        <details>
+          <summary>My teen has never boxed. Is that okay?</summary>
+          <p>Perfect, actually. Most of our teens start with zero experience. We teach everything from the ground up.</p>
+        </details>
+        <details>
+          <summary>What should they wear or bring?</summary>
+          <p>Comfortable athletic attire and a water bottle.</p>
+        </details>
+        <details>
+          <summary>Why do you need to call me?</summary>
+          <p>We do a quick intro call with a parent or guardian before every teen&rsquo;s first class, so we can get them set up.</p>
+        </details>
+        <details>
+          <summary>What if we need to cancel or change a class?</summary>
+          <p>You must tell us at least 5 hours before class starts. If you cancel later than that or your teen misses the class, you forfeit the two-week promo and the $19 is not refunded.</p>
+        </details>
+        <details>
+          <summary>What happens after two weeks?</summary>
+          <p>You decide. The $19 is a one-time payment and nothing renews on its own.</p>
+        </details>
+      </section>
+  </div>
+</section>
+
 <section class="band dark close">
   <div class="wrap">
     <h2>Two weeks. $19.</h2>
-    <p>Leave your details now, then pay online or wait for our call.</p>
-    <a class="btn" href="#name" id="back-to-form">Get my teen started</a>
+    <p>Pay online now, and we&rsquo;ll call you to set up their first class.</p>
+    <a class="btn" href="#pay">Save my teen&rsquo;s spot</a>
   </div>
 </section>
 </main>
@@ -117,91 +170,109 @@
 
 <script>
   (function () {
-    const form = document.getElementById('lead-form');
-    const btn = document.getElementById('lead-submit');
-    const formError = document.getElementById('form-error');
+    const btn = document.getElementById('pay-btn');
+    const errEl = document.getElementById('pay-error');
     const btnLabel = btn.textContent;
-    let saving = false;
+    let busy = false;
+    let contactId = '';
+    try {
+      contactId = sessionStorage.getItem('xplicit_teen_contactId') || '';
+    } catch (e) {}
 
-    const checks = {
-      name: function (v) { return v ? '' : 'Enter your first name.'; },
-      lastName: function (v) { return v ? '' : 'Enter your last name.'; },
-      email: function (v) {
-        if (!v) return 'Enter your email.';
-        return /^\S+@\S+\.\S+$/.test(v) ? '' : 'Check your email. It should look like name@example.com.';
-      },
-      phone: function (v) {
-        if (!v) return 'Enter your phone number.';
-        return v.replace(/\D/g, '').length >= 10 ? '' : 'Enter your phone number with area code.';
-      }
-    };
-
-    function setFieldError(id, msg) {
-      const input = document.getElementById(id);
-      let el = document.getElementById(id + '-error');
-      if (!msg) {
-        input.removeAttribute('aria-invalid');
-        input.removeAttribute('aria-describedby');
-        if (el) el.remove();
-        return;
-      }
-      if (!el) {
-        el = document.createElement('p');
-        el.id = id + '-error';
-        el.className = 'field-error';
-        input.after(el);
-      }
-      el.textContent = msg;
-      input.setAttribute('aria-invalid', 'true');
-      input.setAttribute('aria-describedby', el.id);
+    // The follow-up texts link here with ?c=<GHL contact id>, which ties the payment to that parent.
+    // Anyone else comes straight from the ad's lead form with no id, so the webhook finds them by email or phone.
+    const linkedId = (new URLSearchParams(window.location.search).get('c') || '').trim();
+    if (/^[A-Za-z0-9_-]{6,64}$/.test(linkedId) && linkedId !== contactId) {
+      contactId = linkedId;
+      try {
+        sessionStorage.setItem('xplicit_teen_contactId', contactId);
+        sessionStorage.removeItem('xplicit_teen_step2_logged');
+      } catch (e) {}
     }
 
-    document.getElementById('back-to-form').addEventListener('click', function (e) {
-      e.preventDefault();
-      document.getElementById('sign-up').scrollIntoView();
-      document.getElementById('name').focus({ preventScroll: true });
-    });
+    if (contactId) document.getElementById('match-note').hidden = true;
 
-    form.addEventListener('submit', async function (e) {
-      e.preventDefault();
-      if (saving) return;
-      formError.textContent = '';
-
-      const values = {};
-      let firstBad = null;
-      Object.keys(checks).forEach(function (id) {
-        values[id] = document.getElementById(id).value.trim();
-        const msg = checks[id](values[id]);
-        setFieldError(id, msg);
-        if (msg && !firstBad) firstBad = id;
-      });
-      if (firstBad) {
-        document.getElementById(firstBad).focus();
-        return;
-      }
-
-      saving = true;
-      btn.setAttribute('aria-disabled', 'true');
-      btn.textContent = 'Saving…';
-      try {
-        const res = await fetch('/api/create-lead', {
+    try {
+      if (contactId && !sessionStorage.getItem('xplicit_teen_step2_logged')) {
+        sessionStorage.setItem('xplicit_teen_step2_logged', '1');
+        fetch('/api/log-activity', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(Object.assign({ offer: 'teen' }, values))
-        });
-        const data = await res.json().catch(function () { return {}; });
-        if (!res.ok || !data.contactId) {
-          throw new Error(data.error || 'We could not save your info. Please try again, or call us at 619-831-8726.');
-        }
-        sessionStorage.setItem('xplicit_teen_contactId', data.contactId);
-        sessionStorage.setItem('xplicit_teen_email', values.email);
-        window.location.href = '/teen-step2.html';
-      } catch (err) {
-        formError.textContent = err.message;
+          body: JSON.stringify({ contactId: contactId, event: 'teen_viewed_step_2' })
+        }).catch(function () {});
       }
-      saving = false;
+    } catch (e) {}
+
+    const formEl = document.getElementById('pay-form');
+    const statusEl = document.getElementById('pay-status');
+    const LOAD_ERROR = 'The payment form didn’t load. You can pay on Stripe’s page instead.';
+
+    async function startCheckout(embedded) {
+      const res = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contactId: contactId, offer: 'teen', embedded: embedded })
+      });
+      const data = await res.json().catch(function () { return {}; });
+      if (!res.ok) {
+        throw new Error(data.error || 'Could not start checkout. Please try again, or call us at 619-831-8726.');
+      }
+      return data;
+    }
+
+    // The button opens Stripe's own page. It only shows if the form can't be shown here.
+    function showButton(message) {
+      formEl.hidden = true;
+      statusEl.textContent = '';
+      errEl.textContent = message || '';
+      btn.hidden = false;
+    }
+
+    async function showForm() {
+      try {
+        const data = await startCheckout(true);
+        if (data.preview) {
+          statusEl.textContent = '';
+          document.getElementById('preview-note').hidden = false;
+          return;
+        }
+        if (!data.clientSecret) return showButton();
+        if (!window.Stripe) return showButton(LOAD_ERROR);
+        const checkout = await window.Stripe(data.publishableKey).createEmbeddedCheckoutPage({
+          fetchClientSecret: function () { return Promise.resolve(data.clientSecret); },
+          onComplete: function () { window.location.href = '/teen-success.html'; }
+        });
+        checkout.mount(formEl);
+        statusEl.textContent = '';
+      } catch (err) {
+        console.error('Payment form failed', err);
+        showButton(LOAD_ERROR);
+      }
+    }
+    showForm();
+
+    function reset() {
+      busy = false;
       btn.removeAttribute('aria-disabled');
       btn.textContent = btnLabel;
+    }
+    // Coming back from Stripe with the browser's Back button can restore this page mid-click.
+    window.addEventListener('pageshow', reset);
+
+    btn.addEventListener('click', async function () {
+      if (busy) return;
+      busy = true;
+      errEl.textContent = '';
+      btn.setAttribute('aria-disabled', 'true');
+      btn.textContent = 'Opening checkout…';
+      try {
+        const data = await startCheckout(false);
+        if (!data.url) throw new Error('Could not start checkout. Please try again, or call us at 619-831-8726.');
+        window.location.href = data.url;
+      } catch (err) {
+        reset();
+        errEl.textContent = err.message;
+      }
     });
   })();
 </script>
