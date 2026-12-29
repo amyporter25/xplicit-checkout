@@ -42,8 +42,62 @@ async function addTagToContact(contactId, tagName) {
   if (!response.ok) {
     const text = await response.text();
     console.error('GHL add-tag failed', response.status, text);
-    throw new Error(`GHL add-tag failed: ${response.status}`);
+    const error = new Error(`GHL add-tag failed: ${response.status}`);
+    error.status = response.status;
+    throw error;
   }
+}
+
+async function ghl(path, options) {
+  const response = await fetch(`${GHL_API_BASE}${path}`, {
+    ...options,
+    headers: {
+      Authorization: `Bearer ${process.env.GHL_API_KEY}`,
+      Version: GHL_API_VERSION,
+      'Content-Type': 'application/json',
+      Accept: 'application/json'
+    }
+  });
+  const text = await response.text();
+  if (!response.ok) throw new Error(`GHL ${path.split('?')[0]} failed: ${response.status} ${text.slice(0, 300)}`);
+  return JSON.parse(text);
+}
+
+// Finds the contact for a payment that came without a contact id. Looks up the email and the phone separately,
+// because a parent may use one email on the ad's lead form and another at checkout.
+async function findContactId(customer, offer) {
+  const email = (customer.email || '').trim().toLowerCase();
+  const phone = (customer.phone || '').trim();
+  if (!email && !phone) return null;
+  const locationId = process.env.GHL_LOCATION_ID;
+
+  const matches = [];
+  for (const [field, value] of [['email', email], ['number', phone]]) {
+    if (!value) continue;
+    const query = new URLSearchParams({ locationId, [field]: value });
+    try {
+      const { contact } = await ghl(`/contacts/search/duplicate?${query}`);
+      if (contact && contact.id) matches.push(contact);
+    } catch (err) {
+      // The upsert below matches by email or phone too, so a failed lookup doesn't lose the payment.
+      console.error('GHL contact lookup failed', err.message);
+    }
+  }
+  // If they point to two people, the one who came in through this offer is the one paying.
+  const match = matches.find((c) => (c.tags || []).includes(offer.step1Tag)) || matches[0];
+  if (match) return match.id;
+
+  // Nobody yet: the payment beat the lead form into GHL, or they never filled it in.
+  // GHL joins the two by email or phone when the lead form arrives.
+  const [firstName, ...rest] = (customer.name || '').trim().split(/\s+/);
+  const contact = { locationId, source: offer.paidSource };
+  if (email) contact.email = email;
+  if (phone) contact.phone = phone;
+  if (firstName) contact.firstName = firstName;
+  if (rest.length) contact.lastName = rest.join(' ');
+  // No tags here: on an existing contact, this list would replace all of their tags.
+  const created = await ghl('/contacts/upsert', { method: 'POST', body: JSON.stringify(contact) });
+  return (created.contact && created.contact.id) || null;
 }
 
 async function handler(req, res) {
@@ -75,13 +129,25 @@ async function handler(req, res) {
   try {
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object;
-      const contactId = (session.metadata && session.metadata.ghl_contact_id) || null;
-      const tagName = getOffer(session.metadata && session.metadata.offer).step2Tag;
+      const metadata = session.metadata || {};
+      const offer = getOffer(metadata.offer);
+      const tagName = offer.step2Tag;
+      let contactId = metadata.ghl_contact_id || null;
+      const findPayer = () => findContactId(session.customer_details || {}, offer);
+      if (!contactId && metadata.offer === 'teen') contactId = await findPayer();
       if (contactId) {
-        await addTagToContact(contactId, tagName);
+        try {
+          await addTagToContact(contactId, tagName);
+        } catch (err) {
+          // A mistyped or deleted contact id in a payment link would fail on every retry.
+          if (metadata.offer !== 'teen' || !metadata.ghl_contact_id || ![400, 404].includes(err.status)) throw err;
+          contactId = await findPayer();
+          if (!contactId) throw err;
+          await addTagToContact(contactId, tagName);
+        }
         console.log(`Tagged GHL contact ${contactId} with "${tagName}"`);
       } else {
-        console.warn('checkout.session.completed had no ghl_contact_id in metadata', session.id);
+        console.warn('checkout.session.completed could not be matched to a GHL contact', session.id);
       }
     } else {
       console.log('Ignoring Stripe event type:', event.type);

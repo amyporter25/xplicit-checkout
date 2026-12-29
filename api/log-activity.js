@@ -16,7 +16,7 @@ const GHL_API_VERSION = '2021-07-28';
 const EVENT_NOTES = {
   viewed_step_2: 'Viewed Step 2 checkout page',
   reached_success: 'Reached post-payment confirmation page',
-  teen_viewed_step_2: 'Viewed Teen Program Step 2 checkout page',
+  teen_viewed_step_2: 'Viewed Teen Program payment page',
   teen_reached_success: 'Reached Teen Program post-payment confirmation page'
 };
 

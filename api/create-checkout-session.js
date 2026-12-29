@@ -18,7 +18,7 @@
 const Stripe = require('stripe');
 const { getOffer, isTeenPreview } = require('./_offers');
 
-// Must match the Stripe.js version loaded in teen-step2.html.
+// Must match the Stripe.js version loaded in teen.html.
 const EMBEDDED_API_VERSION = '2026-12-16.endive';
 
 module.exports = async function handler(req, res) {
@@ -37,7 +37,8 @@ module.exports = async function handler(req, res) {
 
   const contactId = typeof body.contactId === 'string' ? body.contactId.trim() : '';
   const customerEmail = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
-  if (!contactId) {
+  // Teen parents can come straight from the ad's lead form, with no contact id yet.
+  if (!contactId && body.offer !== 'teen') {
     return res.status(400).json({ error: 'Missing contactId. Please start at Step 1.' });
   }
 
@@ -75,7 +76,7 @@ module.exports = async function handler(req, res) {
   // The webhook uses these to find the GHL contact and pick the right tag.
   // A preview saves no contact, so there is none to tag.
   const metadata = { offer: body.offer === 'teen' ? 'teen' : 'intro' };
-  if (!preview) metadata.ghl_contact_id = contactId;
+  if (!preview && contactId) metadata.ghl_contact_id = contactId;
 
   try {
     const stripe = Stripe(stripeKey);
@@ -98,6 +99,8 @@ module.exports = async function handler(req, res) {
       },
       allow_promotion_codes: false
     };
+    // With no contact id, the webhook matches the payment by email or phone. Stripe always asks for email.
+    if (!contactId) sessionParams.phone_number_collection = { enabled: true };
     if (embedded) {
       sessionParams.ui_mode = 'embedded_page';
       // This API version renamed payment_method_types.
