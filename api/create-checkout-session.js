@@ -121,7 +121,10 @@ module.exports = async function handler(req, res) {
     if (customerEmail && /^\S+@\S+\.\S+$/.test(customerEmail)) {
       sessionParams.customer_email = customerEmail;
     }
-    const session = await stripe.checkout.sessions.create(sessionParams, teen ? { apiVersion: TEEN_API_VERSION } : {});
+    // Leave the options out entirely when there are none: Stripe's library rejects an empty {} here.
+    const session = teen
+      ? await stripe.checkout.sessions.create(sessionParams, { apiVersion: TEEN_API_VERSION })
+      : await stripe.checkout.sessions.create(sessionParams);
     if (embedded) {
       return res.status(200).json({ clientSecret: session.client_secret, publishableKey });
     }
